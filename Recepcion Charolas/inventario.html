@@ -4,14 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Inventario - Charolas</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
         :root {
             --azul: #0A2342; --azul-fuerte: #1A5F9E; --verde: #27AE60; --verde-claro: #2ECC71;
             --rojo: #E74C3C; --amarillo: #F1C40F; --naranja: #F39C12; --blanco: #FFFFFF;
-            --gris-claro: #F0F2F5; --gris: #D5D8DC; --morado: #8E44AD;
+            --gris-claro: #F0F2F5; --gris: #D5D8DC; --morado: #8E44AD; --lila: #9B59B6;
         }
         body { background: var(--gris-claro); height: 100vh; height: 100dvh; padding: 10px 14px; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
         .header { background: var(--blanco); border-radius: 14px; padding: 8px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); border-bottom: 3px solid var(--amarillo); flex-shrink: 0; }
@@ -32,12 +31,12 @@
         .btn-morado { background: var(--morado); color: white; }
         .btn-bloqueado { background: #ccc !important; color: #666 !important; cursor: not-allowed !important; transform: none !important; }
         
-        .grid-container { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; align-items: stretch; flex: 0 0 auto; height: 42vh; min-height: 190px; max-height: 340px; }
+        .grid-container { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; align-items: stretch; flex: 0 0 auto; height: 38vh; min-height: 210px; max-height: 300px; }
         .card { background: white; border-radius: 14px; padding: 10px 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); border: 3px solid var(--gris); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; height: 100%; min-height: 0; overflow: hidden; }
         .card-header { width: 100%; display: flex; justify-content: space-between; align-items: flex-start; position: absolute; top: 10px; left: 0; padding: 0 12px; }
         .card-header h2 { font-size: 0.68rem; color: var(--azul); font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; }
         .card-header span { font-size: 0.55rem; background: var(--gris-claro); padding: 3px 6px; border-radius: 20px; font-weight: 700; color: var(--azul-fuerte); }
-        .kpi-number { font-size: clamp(1.4rem, 3vh, 2.4rem); font-weight: 900; color: var(--azul); margin-top: 8px; }
+        .kpi-number { font-size: clamp(1.4rem, 3vh, 2.2rem); font-weight: 900; color: var(--azul); margin-top: 8px; }
         .kpi-sub { font-size: 0.62rem; color: #888; text-align: center; font-weight: 600; margin-bottom: 6px; }
         .btn-detalle { background: var(--gris-claro); color: var(--azul); border: 2px solid var(--gris); padding: 4px 10px; border-radius: 20px; font-size: 0.62rem; font-weight: 700; cursor: pointer; transition: all 0.2s; margin-top: auto; }
         .btn-detalle:hover { background: var(--azul); color: white; border-color: var(--azul); }
@@ -85,12 +84,23 @@
         .inv-mini-box .num { font-size: 0.8rem; font-weight: 900; }
         .inv-mini-box .unit { font-size: 0.55rem; font-weight: 800; }
         
-        .chart-container { background: white; border-radius: 14px; padding: 8px 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); border: 3px solid var(--gris); flex: 1 1 auto; min-height: 110px; display: flex; flex-direction: column; overflow: hidden; }
-        .chart-container .card-header { position: relative; top: 0; left: 0; padding: 0; margin-bottom: 4px; flex-shrink: 0; }
-        .chart-container .card-header h2 { font-size: 0.7rem; }
-        .chart-container canvas { flex: 1 1 auto; min-height: 0; width: 100% !important; height: 100% !important; }
+        .card-lila { padding: 12px; justify-content: flex-start; gap: 8px; border-color: var(--lila); flex: 1 1 auto; min-height: 150px; max-height: 260px; overflow-y: auto; }
+        .card-lila .card-header { position: relative; top: 0; left: 0; padding: 0; margin-bottom: 2px; }
+        .cedis-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; width: 100%; margin-top: 4px; }
+        .cedis-card { background: linear-gradient(135deg, #F9F5FF 0%, #F3E8FF 100%); border: 2px solid #D8B4FE; border-radius: 12px; padding: 10px 10px 8px 10px; display: flex; flex-direction: column; gap: 6px; transition: all 0.2s ease; }
+        .cedis-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(142,68,173,0.15); }
+        .cedis-card .cedis-title { font-size: 0.85rem; font-weight: 900; color: #6B21A8; text-transform: uppercase; letter-spacing: 0.5px; text-align: center; padding-bottom: 4px; border-bottom: 1px solid #D8B4FE; }
+        .cedis-card .cedis-data { display: flex; flex-direction: column; gap: 4px; }
+        .cedis-card .cedis-line { display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; font-weight: 700; }
+        .cedis-card .cedis-line .tag { font-size: 0.6rem; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; font-weight: 800; }
+        .cedis-card .cedis-line .tag.lila { background: #E9D5FF; color: #6B21A8; }
+        .cedis-card .cedis-line .tag.cordoba { background: #CFFAFE; color: #0E7490; }
+        .cedis-card .cedis-line .num { font-size: 0.85rem; font-weight: 900; }
+        .cedis-card .cedis-line .num.lila { color: #6B21A8; }
+        .cedis-card .cedis-line .num.cordoba { color: #0E7490; }
+        .cedis-card .cedis-section-lbl { font-size: 0.6rem; font-weight: 800; color: #7E22CE; text-transform: uppercase; opacity: 0.8; margin-top: 2px; }
         
-        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none; justify-content: center; align-items: center; z-index: 9999; }
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none; justify-content: center; align-items: center; z-index: 9999; backdrop-filter: blur(4px); }
         .modal-overlay.active { display: flex; }
         .modal-content { background: white; padding: 30px; border-radius: 24px; width: 90%; max-width: 800px; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 40px rgba(0,0,0,0.4); border: 6px solid var(--azul-fuerte); }
         .modal-content.small { max-width: 400px; }
@@ -130,24 +140,51 @@
         .loader-content p { font-size: 1.1rem; font-weight: 700; color: #0A2342; }
         @keyframes spin { to { transform: rotate(360deg); } }
         
-        /* Quitar flechas de los inputs numéricos */
         input[type=number]::-webkit-inner-spin-button, 
-        input[type=number]::-webkit-outer-spin-button { 
-            -webkit-appearance: none; 
-            margin: 0; 
-        }
-        input[type=number] {
-            -moz-appearance: textfield; /* Firefox */
-        }
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { -moz-appearance: textfield; }
         
-        /* OCULTAR GRÁFICA EN CELULARES/TABLETS Y EXPANDIR TARJETAS */
-        @media (max-width: 1024px) {
-            .chart-container { display: none !important; }
-            .grid-container { flex: 1 1 auto !important; height: auto !important; max-height: none !important; margin-bottom: 0 !important; }
+        /* DISEÑO DEL MODAL DE CORTE (MÁS COMPACTO Y CON LETRAS GRANDES) */
+        .corte-body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #F4F7F6; padding: 15px; border-radius: 16px; width: 420px; margin: 0 auto; }
+        .corte-header { text-align: center; margin-bottom: 12px; }
+        .corte-header h1 { margin: 0; color: #1A5F9E; font-size: 1.8rem; letter-spacing: 1px; font-weight: 900; }
+        .corte-header p { margin: 2px 0 0 0; color: #64748B; font-size: 0.95rem; font-weight: 700; }
+        
+        .corte-card { background: #FFFFFF; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid #E2E8F0; }
+        .corte-card-title { color: #0A2342; font-size: 0.9rem; font-weight: 800; text-transform: uppercase; margin-bottom: 8px; border-bottom: 1px solid #F1F5F9; padding-bottom: 4px; display: flex; align-items: center; gap: 5px; }
+        
+        .corte-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+        .corte-data-box { background: #F8FAFC; border-radius: 8px; padding: 6px; text-align: center; border: 1px solid #F1F5F9; }
+        .corte-data-lbl { font-size: 0.7rem; color: #64748B; text-transform: uppercase; font-weight: 800; display: block; margin-bottom: 2px; }
+        .corte-data-val { font-size: 1.4rem; font-weight: 900; color: #0F172A; line-height: 1; }
+        .corte-data-val.blue { color: #1A5F9E; }
+        .corte-data-val.red { color: #E74C3C; }
+        .corte-data-val.green { color: #27AE60; }
+        .corte-data-val.orange { color: #F39C12; }
+        
+        .corte-inv-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px dashed #E2E8F0; font-size: 0.95rem; }
+        .corte-inv-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .corte-inv-lbl { color: #475569; font-weight: 700; }
+        .corte-inv-val { font-weight: 900; font-size: 1.1rem; color: #0F172A; }
+        
+        .corte-list-item { display: flex; justify-content: space-between; font-size: 0.95rem; margin-bottom: 4px; color: #334155; }
+        .corte-list-item strong { color: #0F172A; font-size: 1rem; }
+
+        .corte-total-box { background: linear-gradient(135deg, #0A2342 0%, #1A5F9E 100%); color: white; border-radius: 12px; padding: 12px; text-align: center; margin-top: 10px; }
+        .corte-total-lbl { font-size: 0.75rem; text-transform: uppercase; font-weight: 700; opacity: 0.9; margin-bottom: 4px; letter-spacing: 1px; }
+        .corte-total-val { font-size: 1.8rem; font-weight: 900; }
+        
+        @media (max-width: 1200px) {
+            .grid-container { grid-template-columns: repeat(2, 1fr); height: 50vh; }
+            .cedis-grid { grid-template-columns: repeat(3, 1fr); }
         }
-        @media (max-width: 1200px) { .grid-container { grid-template-columns: repeat(2, 1fr); height: 50vh; } }
-        @media (max-width: 600px) { .grid-container { grid-template-columns: 1fr; height: auto; } body { height: auto; overflow: auto; } }
-        @media (max-height: 700px) { .grid-container { height: 38vh; min-height: 170px; } .kpi-number { font-size: clamp(1.2rem, 2.6vh, 1.8rem); } .chart-container { min-height: 90px; } }
+        @media (max-width: 900px) { .cedis-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 600px) {
+            .grid-container { grid-template-columns: 1fr; height: auto; }
+            body { height: auto; overflow: auto; }
+            .cedis-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-height: 700px) { .grid-container { height: 34vh; min-height: 190px; } .kpi-number { font-size: clamp(1.2rem, 2.6vh, 1.8rem); } }
     </style>
 </head>
 <body>
@@ -260,12 +297,103 @@
     </div>
 </div>
 
-<div class="chart-container">
-    <div class="card-header"><h2>📊 Sumatoria Total por Semana (Últimos 10 registros)</h2></div>
-    <canvas id="chartGap"></canvas>
+<div class="card card-lila">
+    <div class="card-header">
+        <h2>🟣 Charolas Lila</h2>
+        <span>5 CEDIS</span>
+    </div>
+    <div class="cedis-grid" id="cedisGrid"></div>
 </div>
 
-<!-- MODAL EDICIÓN MANUAL (ENTRADA/SALIDA) -->
+<!-- MODAL PARA EL CORTE DE WHATSAPP (IMAGEN) -->
+<div class="modal-overlay" id="modalCortePreview" style="z-index: 100000;">
+    <div class="modal-content" style="max-width: 500px; border: none; padding: 0; background: transparent; box-shadow: none;">
+        
+        <!-- Contenedor que se convierte en imagen -->
+        <div id="corteParaImagen" class="corte-body">
+            
+            <div class="corte-header">
+                <h1>CORTE DE TURNO</h1>
+                <p id="corteFechaTurno">Cargando...</p>
+            </div>
+
+            <!-- Resumen General -->
+            <div class="corte-card">
+                <div class="corte-card-title">📋 Resumen del Turno</div>
+                <div class="corte-grid">
+                    <div class="corte-data-box">
+                        <span class="corte-data-lbl">Registros</span>
+                        <span class="corte-data-val" id="corteRegistros">0</span>
+                    </div>
+                    <div class="corte-data-box">
+                        <span class="corte-data-lbl">Tiendas</span>
+                        <span class="corte-data-val" id="corteTiendas">0</span>
+                    </div>
+                    <div class="corte-data-box">
+                        <span class="corte-data-lbl">DOMINOS</span>
+                        <span class="corte-data-val red" id="corteDominos">0</span>
+                    </div>
+                    <div class="corte-data-box">
+                        <span class="corte-data-lbl">STARBUCKS</span>
+                        <span class="corte-data-val green" id="corteStarbucks">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inventario -->
+            <div class="corte-card">
+                <div class="corte-card-title">📦 Inventario Almacén</div>
+                <div class="corte-inv-row">
+                    <span class="corte-inv-lbl">Inventario Aproximado:</span>
+                    <span class="corte-inv-val" id="corteInvAprox" style="color: #1A5F9E;">0</span>
+                </div>
+                <div class="corte-inv-row">
+                    <span class="corte-inv-lbl">Retorno:</span>
+                    <span class="corte-inv-val" id="corteInvRetorno" style="color: #F39C12;">0</span>
+                </div>
+                <div class="corte-inv-row">
+                    <span class="corte-inv-lbl">Limpia Azul:</span>
+                    <span class="corte-inv-val" id="corteInvAzul" style="color: #1A5F9E;">0</span>
+                </div>
+                <div class="corte-inv-row">
+                    <span class="corte-inv-lbl">Limpia Verde:</span>
+                    <span class="corte-inv-val" id="corteInvVerde" style="color: #27AE60;">0</span>
+                </div>
+            </div>
+
+            <!-- Tlahuac -->
+            <div class="corte-card" id="corteBloqueTlahuac" style="display: none;">
+                <div class="corte-card-title">📍 Tlahuac</div>
+                <div id="corteTlahuacLineas"></div>
+            </div>
+
+            <!-- Almacenes -->
+            <div class="corte-card" id="corteBloqueAlmacenes" style="display: none;">
+                <div class="corte-card-title">🏭 Almacenes</div>
+                <div id="corteAlmacenesLineas"></div>
+            </div>
+
+            <!-- Charolas Lila -->
+            <div class="corte-card">
+                <div class="corte-card-title">🟣 Charolas Lila por CEDIS</div>
+                <div id="corteLilaLineas"></div>
+            </div>
+
+
+            <div style="text-align: center; margin-top: 15px; font-size: 0.65rem; color: #94A3B8; font-weight: 600;">
+                Sistema de Control de Charolas | By E.Lugo
+            </div>
+        </div>
+
+        <!-- Botones Fuera de la imagen -->
+        <div style="display: flex; gap: 10px; justify-content: center; margin-top: 20px;">
+            <button class="btn" style="background: #ccc; color: #333; padding: 10px 20px;" onclick="cerrarModal('modalCortePreview')">Cancelar</button>
+            <button class="btn btn-success" id="btnCopiarCorte" onclick="copiarImagenCorte()" style="padding: 10px 20px; font-size: 1rem;">📸 Copiar Imagen</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODALES ORIGINALES -->
 <div class="modal-overlay" id="modalEdicion">
     <div class="modal-content small" style="border-color: var(--verde);">
         <div class="modal-header">
@@ -303,7 +431,6 @@
     </div>
 </div>
 
-<!-- MODAL INVENTARIO -->
 <div class="modal-overlay" id="modalInventario">
     <div class="modal-content">
         <div class="modal-header">
@@ -423,14 +550,17 @@
 </div>
 
 <script>
-    // ⚠️ URL DE APPS SCRIPT
+    // ⚠️ URLs DE APPS SCRIPT
     const API_URL = 'https://script.google.com/macros/s/AKfycby-sbuarwVO8MTcu_XXj8qsuE-tNP9O3uz88ZncUg1u4kVtCBVLnV55ZVF_nv7UrV29/exec';
-    const API_URL_LAVADO = 'https://script.google.com/macros/s/AKfycbwcluWJgTsfpT2QbBzom5seFVIU9XWBe7PK9SkFQPn4xK9NFshOlGjcs5qbQTzGJgyF/exec';
+    const API_URL_LAVADO = 'https://script.google.com/macros/s/AKfycbybi8_CB7xogqyV8ZhMfhhoN02TyRgoRNd3V06JkOlCGdamlnF-i--Fq-_KtVaXxjw/exec';
     const API_URL_ENTRADAS = 'https://script.google.com/macros/s/AKfycbzmW61PTvNdvokvpWjNI3BJicyjBSPmky_o_N1SlU8Op1PtrkLXEWDSeO7VJDq7hAs/exec';
-    
-    const CHAROLAS_POR_TARIMA = 120;
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzKTPNH2IMNrpCGPBNA5T0VV2E00bjCfKT_3UojSUTt6c3xLVVde7HWgu_uL0wHei0o/exec';
+    const API_URL_REGISTROS = 'https://script.google.com/macros/s/AKfycbyQqhTP8zGEuixAZHgcGQTdoa0d8UZWxM_Z4_S2DJgAkaXJJI6lHpmwO11cxBeuZTI-/exec';
 
-    let chartGapInstance = null;
+    const CEDIS_LIST = ['COA', 'MONTERREY', 'GUADALAJARA', 'HERMOSILLO', 'CANCUN'];
+    const CHAROLAS_POR_TARIMA = 120;
+    const EMPLEADOS_EXCLUIDOS = ['ARIANA LOPEZ FERNANDEZ', 'MICHELLE VELAZQUEZ GODINEZ', 'LETICIA RODRIGUEZ REYES'];
+
     let datosDetalleUltimo = [];
     let datosDetalleManu = [];
     let totalDetalleUltimo = 0;
@@ -438,12 +568,15 @@
 
     let datosGlobales = { inventario: [], tlahuac: [], almacenes: [], manufactura: [], lavado: [], entradas: [], limpias: [] };
     
-    // Variables globales para el corte de WhatsApp
     let tAzulTarGlobal = 0, tVerdeTarGlobal = 0, tRojoTarGlobal = 0, tAmarilloTarGlobal = 0, totalTlahuacGlobal = 0;
     let aAzulTarGlobal = 0, aVerdeTarGlobal = 0, aRojoTarGlobal = 0, aAmarilloTarGlobal = 0, totalAlmacenesGlobal = 0;
 
     let editandoTipo = '';
-    let totalInventarioAproximadoGlobal = 0;
+
+    let datosBD = [];
+    let enviosPendientes = [];
+    let semanasDisponibles = [];
+    let semanaActual = null;
 
     function showLoader() { document.getElementById('globalLoader').classList.add('active'); }
     function hideLoader() { document.getElementById('globalLoader').classList.remove('active'); }
@@ -460,25 +593,22 @@
     }
 
     async function apiGetLavado() {
-        return new Promise((resolve) => {
-            const callback = 'cbL_' + Date.now();
-            window[callback] = (res) => { delete window[callback]; resolve(res); };
-            const script = document.createElement('script');
-            script.src = `${API_URL_LAVADO}?action=getLavado&callback=${callback}&_t=${Date.now()}`;
-            document.body.appendChild(script);
-            setTimeout(() => { if (window[callback]) { delete window[callback]; resolve({ success: false }); } }, 10000);
-        });
+        try {
+            const url = `${API_URL_LAVADO}?action=getLavado&_t=${Date.now()}`;
+            const resp = await fetch(url, { method: 'GET', redirect: 'follow' });
+            return await resp.json();
+        } catch (e) {
+            console.error("Error al obtener lavado:", e);
+            return { success: false, data: [] };
+        }
     }
 
     async function apiGetEntradas() {
         try {
             const url = `${API_URL_ENTRADAS}?accion=getRegistros&_t=${Date.now()}`;
             const resp = await fetch(url, { method: 'GET', redirect: 'follow' });
-            const json = await resp.json();
-            return json;
-        } catch (e) {
-            return { success: false, data: [] };
-        }
+            return await resp.json();
+        } catch (e) { return { success: false, data: [] }; }
     }
 
     async function apiGetLimpias() {
@@ -510,27 +640,367 @@
         });
     }
 
+    // ============================================
+    // 🔧 LÓGICA AUTÓNOMA DEL TURNO (Copiada de repositorio.html)
+    // ============================================
+    function parseFechaDDMMYYYY(fechaStr) {
+        if (!fechaStr) return null;
+        try {
+            if (typeof fechaStr === 'object' && fechaStr.getTime) return isNaN(fechaStr.getTime()) ? null : fechaStr;
+            const separador = String(fechaStr).includes('-') ? '-' : '/';
+            const partes = String(fechaStr).split(separador);
+            if (partes.length === 3) {
+                const dia = parseInt(partes[0]);
+                const mes = parseInt(partes[1]) - 1;
+                const anio = parseInt(partes[2]);
+                if (!isNaN(dia) && !isNaN(mes) && !isNaN(anio)) return new Date(anio, mes, dia);
+            }
+            return null;
+        } catch(e) { return null; }
+    }
+
+    function parseFechaHoraDDMMYYYY(fechaStr) {
+        if (!fechaStr) return null;
+        try {
+            if (typeof fechaStr === 'object' && fechaStr.getTime) return isNaN(fechaStr.getTime()) ? null : fechaStr;
+            const partes = String(fechaStr).split(' ');
+            const fechaParte = partes[0] || '';
+            const horaParte = partes[1] || '00:00';
+            const partesFecha = fechaParte.split('/');
+            if (partesFecha.length === 3) {
+                const dia = parseInt(partesFecha[0]);
+                const mes = parseInt(partesFecha[1]) - 1;
+                const anio = parseInt(partesFecha[2]);
+                const partesHora = horaParte.split(':');
+                const horas = parseInt(partesHora[0]) || 0;
+                const minutos = parseInt(partesHora[1]) || 0;
+                if (!isNaN(dia) && !isNaN(mes) && !isNaN(anio)) return new Date(anio, mes, dia, horas, minutos);
+            }
+            const fechaNativa = new Date(fechaStr);
+            return isNaN(fechaNativa.getTime()) ? null : fechaNativa;
+        } catch(e) { return null; }
+    }
+
+    function obtenerSoloFecha(fechaStr) {
+        if (!fechaStr) return '';
+        try {
+            if (typeof fechaStr === 'string' && fechaStr.match(/^\d{2}\/\d{2}\/\d{4}$/)) return fechaStr;
+            if (typeof fechaStr === 'object' && fechaStr.getTime) {
+                const fecha = fechaStr;
+                if (isNaN(fecha.getTime())) return '';
+                return `${fecha.getDate().toString().padStart(2, '0')}/${(fecha.getMonth() + 1).toString().padStart(2, '0')}/${fecha.getFullYear()}`;
+            }
+            const fecha = new Date(fechaStr);
+            if (isNaN(fecha.getTime())) return '';
+            return `${fecha.getDate().toString().padStart(2, '0')}/${(fecha.getMonth() + 1).toString().padStart(2, '0')}/${fecha.getFullYear()}`;
+        } catch(e) { return ''; }
+    }
+
+    function obtenerFechaTurnoCDMX() {
+        const ahora = new Date();
+        const fechaCDMX = new Date(ahora.toLocaleString('en-US', { timeZone: 'America/Mexico_City' }));
+        const hora = fechaCDMX.getHours();
+        const minutos = fechaCDMX.getMinutes();
+        const horaCompleta = hora + (minutos / 60);
+        if (horaCompleta >= 0 && horaCompleta < 6) {
+            const diaAnterior = new Date(fechaCDMX);
+            diaAnterior.setDate(fechaCDMX.getDate() - 1);
+            return diaAnterior;
+        }
+        return fechaCDMX;
+    }
+
+    function obtenerFechaTurnoStr() {
+        const fecha = obtenerFechaTurnoCDMX();
+        return `${fecha.getDate().toString().padStart(2, '0')}/${(fecha.getMonth() + 1).toString().padStart(2, '0')}/${fecha.getFullYear()}`;
+    }
+
+    async function calcularResumenTurnoAutonomo() {
+        try {
+            const response = await fetch(API_URL_REGISTROS + '?accion=getRegistros');
+            const result = await response.json();
+            if (!result.success) throw new Error(result.error || 'Error desconocido');
+
+            const todosRegistros = (result.data || []).filter(reg => {
+                const empleado = (reg.datosGenerales?.empleado || reg.datosGenerales?.noEmpleado || '').toUpperCase().trim();
+                return !EMPLEADOS_EXCLUIDOS.includes(empleado);
+            });
+
+            if (todosRegistros.length === 0) {
+                return { fecha: '', turno: 'SIN REGISTROS', registros: 0, tiendas: 0, dominos: 0, starbucks: 0 };
+            }
+
+            const fechaTurnoStr = obtenerFechaTurnoStr();
+            const registrosDelTurno = todosRegistros.filter(reg => obtenerSoloFecha(reg.fecha) === fechaTurnoStr);
+
+            if (registrosDelTurno.length === 0) {
+                return { fecha: fechaTurnoStr, turno: 'SIN REGISTROS', registros: 0, tiendas: 0, dominos: 0, starbucks: 0 };
+            }
+
+            let ultimoTurno = '';
+            let ultimaHora = null;
+
+            for (const reg of registrosDelTurno) {
+                const turno = reg.turno || '';
+                const fechaHora = parseFechaHoraDDMMYYYY(reg.marcaTemporal);
+                if (fechaHora) {
+                    const horaCompleta = fechaHora.getHours() + (fechaHora.getMinutes() / 60);
+                    let horaAjustada = horaCompleta;
+                    if (turno === 'TERCERO' && horaCompleta < 6) horaAjustada = horaCompleta + 24; 
+                    if (turno === 'PRIMERO' && horaCompleta < 6) horaAjustada = horaCompleta + 24;
+                    if (turno === 'SEGUNDO' && horaCompleta < 6) horaAjustada = horaCompleta + 24;
+                    if (ultimaHora === null || horaAjustada > ultimaHora) {
+                        ultimaHora = horaAjustada;
+                        ultimoTurno = turno;
+                    }
+                }
+            }
+            if (!ultimoTurno) ultimoTurno = registrosDelTurno[registrosDelTurno.length - 1].turno || '';
+
+            let totalRegistros = 0, totalTiendas = 0, totalDominos = 0, totalStarbucks = 0;
+            for (const reg of registrosDelTurno) {
+                if (reg.turno === ultimoTurno) {
+                    totalRegistros++;
+                    (reg.registros || []).forEach(t => {
+                        totalTiendas++;
+                        if (t.tipo === 'DOMINOS') totalDominos += parseFloat(t.cantidadFisica) || 0;
+                        if (t.tipo === 'STARBUCKS') totalStarbucks += parseFloat(t.cantidadFisica) || 0;
+                    });
+                }
+            }
+
+            return { fecha: fechaTurnoStr, turno: ultimoTurno, registros: totalRegistros, tiendas: totalTiendas, dominos: totalDominos, starbucks: totalStarbucks };
+        } catch (e) {
+            console.error("Error al calcular resumen:", e);
+            return { fecha: '', turno: 'ERROR', registros: 0, tiendas: 0, dominos: 0, starbucks: 0 };
+        }
+    }
+
+    // --- FUNCIONES DEL DASHBOARD (CEDIS) ---
+    function formatearFechaISO(isoString) {
+        if (!isoString) return 'Sin fecha';
+        if (isoString.match(/\d{2}-\w{3}-\d{2}/)) return isoString.split(' ')[0];
+        if (isoString.includes('1899-12-31')) return 'Sin fecha';
+        try {
+            const fecha = new Date(isoString);
+            if (isNaN(fecha.getTime()) || fecha.getFullYear() < 2000) return 'Sin fecha';
+            const dias = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+            return `${fecha.getDate().toString().padStart(2, '0')}-${dias[fecha.getMonth()]}-${fecha.getFullYear().toString().slice(-2)}`;
+        } catch(e) { return 'Sin fecha'; }
+    }
+
+    function parseFecha(fechaStr, horaStr) {
+        if (!fechaStr) return null;
+        let hora = '00:00';
+        if (horaStr) {
+            let horaLimpia = horaStr.replace(/a\.m\./gi, '').replace(/p\.m\./gi, '').trim();
+            let esPM = horaStr.toLowerCase().includes('p.m.');
+            if (horaLimpia.includes(':')) {
+                const partesHora = horaLimpia.split(':');
+                let h = parseInt(partesHora[0]);
+                const m = parseInt(partesHora[1]) || 0;
+                if (esPM && h < 12) h += 12;
+                if (!esPM && h === 12) h = 0;
+                hora = `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
+            }
+        }
+        if (fechaStr.match(/\d{2}-\w{3}-\d{2}/)) {
+            const meses = {'ene':'01','feb':'02','mar':'03','abr':'04','may':'05','jun':'06','jul':'07','ago':'08','sep':'09','oct':'10','nov':'11','dic':'12'};
+            const partes = fechaStr.split('-');
+            const mes = meses[partes[1].toLowerCase()];
+            const año = '20' + partes[2];
+            return new Date(`${año}-${mes}-${partes[0]}T${hora}:00`);
+        }
+        if (fechaStr.match(/\d{1,2}\/\d{1,2}\/\d{4}/)) {
+            const partes = fechaStr.split('/');
+            const dia = partes[0].padStart(2, '0');
+            const mes = partes[1].padStart(2, '0');
+            const año = partes[2];
+            return new Date(`${año}-${mes}-${dia}T${hora}:00`);
+        }
+        if (fechaStr.includes('T')) return new Date(fechaStr);
+        return new Date(fechaStr);
+    }
+
+    function obtenerNumeroSemana(fecha) {
+        const d = new Date(fecha);
+        d.setHours(0, 0, 0, 0);
+        d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7);
+        const semana1 = new Date(d.getFullYear(), 0, 4);
+        return 1 + Math.round(((d - semana1) / 86400000 - 3 + (semana1.getDay() + 6) % 7) / 7);
+    }
+
+    function obtenerInicioSemana(fecha) {
+        const dia = fecha.getDay();
+        const inicio = new Date(fecha);
+        inicio.setDate(fecha.getDate() - (dia === 0 ? 6 : dia - 1));
+        inicio.setHours(0, 0, 0, 0);
+        return inicio;
+    }
+
+    function obtenerFinSemana(fecha) {
+        const inicio = obtenerInicioSemana(fecha);
+        const fin = new Date(inicio);
+        fin.setDate(inicio.getDate() + 6);
+        fin.setHours(23, 59, 59, 999);
+        return fin;
+    }
+
+    function esInventario(tarea) {
+        return tarea && tarea.indexOf('Registro de Inventario') === 0;
+    }
+
+    function obtenerAreaDeTarea(tarea) {
+        if (!tarea) return null;
+        if (tarea.indexOf('Registro de Inventario - ENSAMBLE') === 0) return 'ENSAMBLE';
+        if (tarea.indexOf('Registro de Inventario - ALMACEN') === 0) return 'ALMACEN';
+        return null;
+    }
+
+    function calcularPorSemana(cedis, semanaKey) {
+        const semanaData = semanasDisponibles.find(s => `${s.año}-${s.semana}` === semanaKey);
+        if (!semanaData) return datosVacios();
+        
+        const inicioSemana = obtenerInicioSemana(semanaData.fecha);
+        const finSemana = obtenerFinSemana(semanaData.fecha);
+        
+        const registrosCedis = datosBD.filter(row => row[3] === cedis);
+        if (registrosCedis.length === 0) return datosVacios();
+        
+        registrosCedis.sort((a, b) => parseFecha(a[1], a[2]) - parseFecha(b[1], b[2]));
+        
+        let inventarioBase = null, fechaBase = null;
+        let movimientosLila = 0, movimientosCordoba = 0;
+        let entradasLila = 0, entradasCordoba = 0;
+        let salidasLila = 0, salidasCordoba = 0;
+        let inventarioFinal = null, fechaFinal = null;
+        let movimientosDetalle = [];
+        
+        if (cedis === 'COA') {
+            let ultimoEnsBase = null, fechaEnsBase = null;
+            let ultimoAlmBase = null, fechaAlmBase = null;
+            let ultimoEnsFinal = null, fechaEnsFinal = null;
+            let ultimoAlmFinal = null, fechaAlmFinal = null;
+            
+            for (const row of registrosCedis) {
+                const fecha = parseFecha(row[1], row[2]);
+                if (!fecha) continue;
+                const tarea = row[5];
+                if (esInventario(tarea)) {
+                    const area = obtenerAreaDeTarea(tarea);
+                    const cantLila = parseInt(row[7]) || 0;
+                    const cantCordoba = parseInt(row[9]) || 0;
+                    
+                    if (fecha <= finSemana) {
+                        if (area === 'ENSAMBLE' || area === null) {
+                            if (!ultimoEnsBase || fecha >= fechaEnsBase) { ultimoEnsBase = { lila: cantLila, cordoba: cantCordoba }; fechaEnsBase = fecha; }
+                        } else if (area === 'ALMACEN') {
+                            if (!ultimoAlmBase || fecha >= fechaAlmBase) { ultimoAlmBase = { lila: cantLila, cordoba: cantCordoba }; fechaAlmBase = fecha; }
+                        }
+                    }
+                    if (fecha >= inicioSemana && fecha <= finSemana) {
+                        if (area === 'ENSAMBLE' || area === null) {
+                            if (!ultimoEnsFinal || fecha >= fechaEnsFinal) { ultimoEnsFinal = { lila: cantLila, cordoba: cantCordoba }; fechaEnsFinal = fecha; }
+                        } else if (area === 'ALMACEN') {
+                            if (!ultimoAlmFinal || fecha >= fechaAlmFinal) { ultimoAlmFinal = { lila: cantLila, cordoba: cantCordoba }; fechaAlmFinal = fecha; }
+                        }
+                    }
+                } else if (fecha >= inicioSemana && fecha <= finSemana) {
+                    const cantLila = parseInt(row[7]) || 0;
+                    const cantCordoba = parseInt(row[9]) || 0;
+                    movimientosLila += cantLila;
+                    movimientosCordoba += cantCordoba;
+                    if (tarea.includes('Envío')) { salidasLila += 1; salidasCordoba += 1; }
+                    else if (tarea.includes('Recepción')) { entradasLila += 1; entradasCordoba += 1; }
+                }
+            }
+            if (ultimoEnsBase || ultimoAlmBase) {
+                inventarioBase = { 
+                    lila: (ultimoEnsBase ? ultimoEnsBase.lila : 0) + (ultimoAlmBase ? ultimoAlmBase.lila : 0), 
+                    cordoba: (ultimoEnsBase ? ultimoEnsBase.cordoba : 0) + (ultimoAlmBase ? ultimoAlmBase.cordoba : 0) 
+                };
+            }
+            if (ultimoEnsFinal || ultimoAlmFinal) {
+                inventarioFinal = { 
+                    lila: (ultimoEnsFinal ? ultimoEnsFinal.lila : 0) + (ultimoAlmFinal ? ultimoAlmFinal.lila : 0), 
+                    cordoba: (ultimoEnsFinal ? ultimoEnsFinal.cordoba : 0) + (ultimoAlmFinal ? ultimoAlmFinal.cordoba : 0) 
+                };
+            }
+        } else {
+            for (const row of registrosCedis) {
+                const fecha = parseFecha(row[1], row[2]);
+                if (!fecha) continue;
+                const tarea = row[5];
+                const cantLila = parseInt(row[7]) || 0;
+                const cantCordoba = parseInt(row[9]) || 0;
+                
+                if (esInventario(tarea)) {
+                    if (fecha <= finSemana && !inventarioBase) { inventarioBase = { lila: cantLila, cordoba: cantCordoba }; }
+                    if (fecha >= inicioSemana && fecha <= finSemana) { inventarioFinal = { lila: cantLila, cordoba: cantCordoba }; }
+                } else if (fecha >= inicioSemana && fecha <= finSemana) {
+                    movimientosLila += cantLila;
+                    movimientosCordoba += cantCordoba;
+                    if (tarea.includes('Envío')) { salidasLila += 1; salidasCordoba += 1; }
+                    else if (tarea.includes('Recepción')) { entradasLila += 1; entradasCordoba += 1; }
+                }
+            }
+        }
+        
+        if (!inventarioBase) return datosVacios();
+        
+        return {
+            actualLila: inventarioBase.lila + movimientosLila,
+            actualCordoba: inventarioBase.cordoba + movimientosCordoba
+        };
+    }
+
+    function datosVacios() { return { actualLila: 0, actualCordoba: 0 }; }
+
+    function extraerDestino(destinoCompleto) {
+        if (!destinoCompleto) return '';
+        if (destinoCompleto.includes(' - ')) return destinoCompleto.split(' - ')[1];
+        return destinoCompleto;
+    }
+
+    function obtenerEnviosPorCedis(cedis) {
+        return enviosPendientes.filter(envio => {
+            if (envio.tarea === 'Envío de charolas a CEDIS FORANEOS') return extraerDestino(envio.destino) === cedis;
+            if (envio.tarea === 'Envío de charolas a COA') return envio.destino === cedis;
+            if (envio.tarea === 'Envío de charolas') return envio.destino === cedis;
+            return false;
+        });
+    }
+
+    function extraerSemanas() {
+        const semanasMap = new Map();
+        const añoActual = new Date().getFullYear();
+        for (const row of datosBD) {
+            const fecha = parseFecha(row[1], row[2]);
+            if (!fecha || fecha.getFullYear() < 2000 || fecha.getFullYear() !== añoActual) continue;
+            const numSemana = obtenerNumeroSemana(fecha);
+            const clave = `${fecha.getFullYear()}-${numSemana}`;
+            if (!semanasMap.has(clave)) { semanasMap.set(clave, { año: fecha.getFullYear(), semana: numSemana, fecha: obtenerInicioSemana(fecha) }); }
+        }
+        const semanas = Array.from(semanasMap.values());
+        semanas.sort((a, b) => { if (a.año !== b.año) return b.año - a.año; return b.semana - a.semana; });
+        return semanas;
+    }
+
+    // --- FUNCIONES DE INVENTARIO ORIGINALES ---
     function obtenerLunesDeFecha(fechaStr) {
         try {
             if (!fechaStr) return null;
             let fechaLimpia = String(fechaStr).trim();
             if (fechaLimpia.includes('GMT')) {
                 const d = new Date(fechaLimpia);
-                if (!isNaN(d.getTime())) {
-                    fechaLimpia = `${d.getDate().toString().padStart(2,'0')}/${(d.getMonth()+1).toString().padStart(2,'0')}/${d.getFullYear()}`;
-                }
+                if (!isNaN(d.getTime())) fechaLimpia = `${d.getDate().toString().padStart(2,'0')}/${(d.getMonth()+1).toString().padStart(2,'0')}/${d.getFullYear()}`;
             }
-            const soloFecha = fechaLimpia.split(' ')[0];
-            const partes = soloFecha.split('/');
+            const partes = fechaLimpia.split(' ')[0].split('/');
             if (partes.length !== 3) return null;
-            const diaNum = parseInt(partes[0]);
-            const mesNum = parseInt(partes[1]) - 1;
-            const anioNum = parseInt(partes[2]);
-            if (isNaN(diaNum) || isNaN(mesNum) || isNaN(anioNum)) return null;
-            const d = new Date(anioNum, mesNum, diaNum);
+            const d = new Date(parseInt(partes[2]), parseInt(partes[1]) - 1, parseInt(partes[0]));
+            if (isNaN(d.getTime())) return null;
             const diaSemana = d.getDay();
-            const diff = d.getDate() - diaSemana + (diaSemana === 0 ? -6 : 1);
-            return new Date(d.setDate(diff));
+            return new Date(d.setDate(d.getDate() - diaSemana + (diaSemana === 0 ? -6 : 1)));
         } catch (e) { return null; }
     }
 
@@ -548,79 +1018,24 @@
         return `${lunes.getDate().toString().padStart(2,'0')}/${(lunes.getMonth()+1).toString().padStart(2,'0')}/${lunes.getFullYear()}`;
     }
 
-    function calcularSalidasSemana() {
+    function obtenerSemanaOperativaActual() {
         const ahora = new Date();
-        const diaSemana = ahora.getDay();
-        const diff = ahora.getDate() - diaSemana + (diaSemana === 0 ? -6 : 1);
-        const lunesBase = new Date(ahora.getFullYear(), ahora.getMonth(), diff, 0, 0, 0, 0);
-        
-        let inicioRango = new Date(lunesBase);
-        inicioRango.setHours(6, 0, 0, 0);
-        if (ahora < inicioRango) inicioRango.setDate(inicioRango.getDate() - 7);
-        
-        const finRango = new Date(inicioRango);
-        finRango.setDate(finRango.getDate() + 7);
-        finRango.setMilliseconds(-1);
+        const partes = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(ahora);
+        const get = (tipo) => parseInt(partes.find(p => p.type === tipo).value, 10);
+        const anio = get('year'), mes = get('month') - 1, dia = get('day'), hora = get('hour');
+        let fechaOp = new Date(anio, mes, dia);
+        if (hora < 6) fechaOp.setDate(fechaOp.getDate() - 1);
+        return { anio: fechaOp.getFullYear(), semana: obtenerNumeroSemana(fechaOp) };
+    }
 
+    function calcularSalidasSemana() {
+        const semanaOp = obtenerSemanaOperativaActual();
         let totalTarimas = 0;
-
-        function parsearFecha(valor) {
-            if (!valor) return null;
-            const s = String(valor).trim().replace(/['"\s]/g, '');
-            const p = s.split('/');
-            if (p.length !== 3) return null;
-            const dia = parseInt(p[0], 10);
-            const mes = parseInt(p[1], 10) - 1;
-            const anio = parseInt(p[2], 10);
-            if (isNaN(dia) || isNaN(mes) || isNaN(anio)) return null;
-            return { dia, mes, anio };
-        }
-
-        function parsearHora(valor) {
-            if (valor === null || valor === undefined || valor === '') return { hh: 0, mm: 0 };
-            if (typeof valor === 'string' && /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(valor)) {
-                const m = valor.match(/T(\d{2}):(\d{2})/);
-                if (m) {
-                    let hh = parseInt(m[1], 10) - 6;
-                    let mm = parseInt(m[2], 10);
-                    if (hh < 0) hh += 24; 
-                    return { hh, mm };
-                }
-            }
-            if (valor instanceof Date && !isNaN(valor.getTime())) {
-                let hh = valor.getUTCHours() - 6;
-                if (hh < 0) hh += 24;
-                return { hh, mm: valor.getUTCMinutes() };
-            }
-            if (typeof valor === 'number' && valor >= 0 && valor < 1) {
-                const totalMin = Math.round(valor * 24 * 60);
-                return { hh: Math.floor(totalMin / 60) % 24, mm: totalMin % 60 };
-            }
-            const raw = String(valor).toLowerCase();
-            const esPM = /p\.?\s*m\.?/i.test(raw);
-            const esAM = /a\.?\s*m\.?/i.test(raw);
-            const match = raw.match(/(\d{1,2})\s*:\s*(\d{1,2})/);
-            if (!match) return { hh: 0, mm: 0 };
-            let hh = parseInt(match[1], 10);
-            let mm = parseInt(match[2], 10);
-            if (esPM && hh < 12) hh += 12;
-            if (esAM && hh === 12) hh = 0;
-            return { hh, mm };
-        }
-
-        (datosGlobales.lavado || []).forEach(row => {
-            const f = parsearFecha(row['Fecha']);
-            if (!f) return;
-            const { hh, mm } = parsearHora(row['Hora']);
-            const d = new Date(f.anio, f.mes, f.dia, hh, mm, 0, 0);
-            if (isNaN(d.getTime())) return;
-            const consumidas = Number(row['Consumidas']) || 0;
-            
-            if (d >= inicioRango && d <= finRango) {
-                totalTarimas += consumidas;
-            }
+        if (!datosGlobales.lavado || datosGlobales.lavado.length === 0) return 0;
+        datosGlobales.lavado.forEach(row => {
+            const noSemFila = parseInt(row['No.Sem'] || row['No_Sem'] || row['NoSem'] || 0, 10);
+            if (noSemFila === semanaOp.semana) totalTarimas += Number(row['Consumidas'] || 0);
         });
-
         return totalTarimas;
     }
 
@@ -632,51 +1047,35 @@
         const domingo = new Date(lunes);
         domingo.setDate(lunes.getDate() + 6);
         domingo.setHours(23, 59, 59, 999);
-
         let totalCharolas = 0;
 
         (datosGlobales.entradas || []).forEach(row => {
             const fechaStr = String(row.fecha || '').replace(/['"\s]/g, '');
             const p = fechaStr.split('/');
             if (p.length !== 3) return;
-            const dia = parseInt(p[0], 10);
-            const mes = parseInt(p[1], 10) - 1;
-            const anio = parseInt(p[2], 10);
+            const dia = parseInt(p[0], 10), mes = parseInt(p[1], 10) - 1, anio = parseInt(p[2], 10);
             if (isNaN(dia) || isNaN(mes) || isNaN(anio)) return;
             const d = new Date(anio, mes, dia);
-            if (isNaN(d.getTime())) return;
             if (d < lunes || d > domingo) return;
-
             if (Array.isArray(row.registros)) {
                 row.registros.forEach(r => {
                     const tipo = String(r.tipo || '').toUpperCase().trim();
-                    if (tipo === 'DOMINOS') {
-                        totalCharolas += parseFloat(r.cantidadFisica) || 0;
-                    }
+                    if (tipo === 'DOMINOS') totalCharolas += parseFloat(r.cantidadFisica) || 0;
                 });
             }
         });
-
         return totalCharolas;
     }
 
     function calcularAzulLimpia() {
         let total = 0;
-        (datosGlobales.limpias || []).forEach(row => {
-            if (String(row['Tipo']).toUpperCase() === 'AZUL') {
-                total += Number(row['Cantidad']) || 0;
-            }
-        });
+        (datosGlobales.limpias || []).forEach(row => { if (String(row['Tipo']).toUpperCase() === 'AZUL') total += Number(row['Cantidad']) || 0; });
         return total;
     }
 
     function calcularVerdeLimpia() {
         let total = 0;
-        (datosGlobales.limpias || []).forEach(row => {
-            if (String(row['Tipo']).toUpperCase() === 'VERDE') {
-                total += Number(row['Cantidad']) || 0;
-            }
-        });
+        (datosGlobales.limpias || []).forEach(row => { if (String(row['Tipo']).toUpperCase() === 'VERDE') total += Number(row['Cantidad']) || 0; });
         return total;
     }
 
@@ -684,46 +1083,35 @@
         editandoTipo = tipo;
         const titulo = tipo === 'azul' ? 'Azul Limpia' : 'Verde Limpia';
         document.getElementById('editTitulo').textContent = `Registrar Movimiento: ${titulo}`;
-        
         const currentStr = document.getElementById(tipo === 'azul' ? 'invAzulLimpia' : 'invVerdeLimpia').textContent.replace(/,/g, '');
-        const currentVal = parseInt(currentStr) || 0;
-        document.getElementById('editInputCantidad').value = currentVal;
-        
+        document.getElementById('editInputCantidad').value = parseInt(currentStr) || 0;
         document.getElementById('modalEdicion').classList.add('active');
     }
 
     async function guardarMovimientoLimpia(factor) {
         const cant = parseInt(document.getElementById('editInputCantidad').value) || 0;
         if (cant === 0) { alert('⚠️ Ingresa una cantidad válida.'); return; }
-        
-        const cantidadFinal = cant * factor;
-        const tipoColor = editandoTipo === 'azul' ? 'Azul' : 'Verde';
-        
         cerrarModal('modalEdicion');
-        await apiPostMovimientoLimpia(tipoColor, cantidadFinal, factor > 0 ? 'Entrada' : 'Salida');
+        await apiPostMovimientoLimpia(editandoTipo === 'azul' ? 'Azul' : 'Verde', cant * factor, factor > 0 ? 'Entrada' : 'Salida');
         cargarDatos();
     }
 
     function abrirModal(id) {
         if (id === 'modalInventario') {
-            if (document.getElementById('btnInvGeneral').classList.contains('btn-bloqueado')) {
-                alert('⚠️ Ya existe un registro de Inventario General para esta semana.');
-                return;
-            }
+            if (document.getElementById('btnInvGeneral').classList.contains('btn-bloqueado')) { alert('⚠️ Ya existe un registro de Inventario General para esta semana.'); return; }
             document.getElementById('tablaModalInventario').querySelector('tbody').innerHTML = '';
             for (let i = 0; i < 15; i++) agregarFilaInventario();
         }
         if (id === 'modalManufactura') {
-            if (document.getElementById('btnManufactura').classList.contains('btn-bloqueado')) {
-                alert('⚠️ Ya existe un registro de Manufactura para esta semana.');
-                return;
-            }
+            if (document.getElementById('btnManufactura').classList.contains('btn-bloqueado')) { alert('⚠️ Ya existe un registro de Manufactura para esta semana.'); return; }
             document.querySelectorAll('.inp-manu').forEach(inp => inp.value = 0);
             sumarManufactura();
         }
         document.getElementById(id).classList.add('active');
     }
+    
     function cerrarModal(id) { document.getElementById(id).classList.remove('active'); }
+    
     document.querySelectorAll('.modal-overlay').forEach(o => {
         o.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('active'); });
     });
@@ -732,36 +1120,9 @@
         const tbody = document.getElementById('tablaModalInventario').querySelector('tbody');
         const tr = document.createElement('tr');
         tr.innerHTML = `
-            <td>
-                <select class="inp-zona">
-                    <option value="">--</option>
-                    <option value="Plancha Externa">Plancha Externa</option>
-                    <option value="Recibo">Recibo</option>
-                    <option value="Muralla Ch. limpia">Muralla Ch. limpia</option>
-                    <option value="Piso retorno">Piso retorno</option>
-                    <option value="Rack gris">Rack gris</option>
-                    <option value="Rack Naranja">Rack Naranja</option>
-                    <option value="Lavado">Lavado</option>
-                    <option value="Recibidas">Recibidas</option>
-                    <option value="otro">Otro</option>
-                </select>
-            </td>
-            <td>
-                <select class="inp-tipo" onchange="actualizarColorFila(this)">
-                    <option value="Retorno">Retorno</option>
-                    <option value="Limpia">Limpia</option>
-                    <option value="Destrucción">Destrucción</option>
-                </select>
-            </td>
-            <td>
-                <select class="inp-color">
-                    <option value="Multicolor">Multicolor</option>
-                    <option value="Azul">Azul</option>
-                    <option value="Verde">Verde</option>
-                    <option value="Amarilla">Amarilla</option>
-                    <option value="Roja">Roja</option>
-                </select>
-            </td>
+            <td><select class="inp-zona"><option value="">--</option><option value="Plancha Externa">Plancha Externa</option><option value="Recibo">Recibo</option><option value="Muralla Ch. limpia">Muralla Ch. limpia</option><option value="Piso retorno">Piso retorno</option><option value="Rack gris">Rack gris</option><option value="Rack Naranja">Rack Naranja</option><option value="Lavado">Lavado</option><option value="Recibidas">Recibidas</option><option value="otro">Otro</option></select></td>
+            <td><select class="inp-tipo" onchange="actualizarColorFila(this)"><option value="Retorno">Retorno</option><option value="Limpia">Limpia</option><option value="Destrucción">Destrucción</option></select></td>
+            <td><select class="inp-color"><option value="Multicolor">Multicolor</option><option value="Azul">Azul</option><option value="Verde">Verde</option><option value="Amarilla">Amarilla</option><option value="Roja">Roja</option></select></td>
             <td><input type="number" class="inp-tarimas" value="0" oninput="calcularFila(this)"></td>
             <td><input type="number" class="inp-torres" value="0" oninput="calcularFila(this)"></td>
             <td><input type="number" class="inp-charolas" value="0" oninput="calcularFila(this)"></td>
@@ -774,14 +1135,8 @@
     function actualizarColorFila(selectTipo) {
         const tr = selectTipo.closest('tr');
         const selectColor = tr.querySelector('.inp-color');
-        
-        if (selectTipo.value === 'Limpia') {
-            selectColor.disabled = false;
-            selectColor.value = 'Azul';
-        } else {
-            selectColor.disabled = true;
-            selectColor.value = 'Multicolor';
-        }
+        if (selectTipo.value === 'Limpia') { selectColor.disabled = false; selectColor.value = 'Azul'; } 
+        else { selectColor.disabled = true; selectColor.value = 'Multicolor'; }
     }
 
     function calcularFila(input) {
@@ -803,9 +1158,7 @@
 
     function sumarManufactura() {
         let total = 0;
-        document.querySelectorAll('.inp-manu').forEach(inp => {
-            total += parseInt(inp.value) || 0;
-        });
+        document.querySelectorAll('.inp-manu').forEach(inp => { total += parseInt(inp.value) || 0; });
         document.getElementById('totalManuForm').textContent = total;
     }
 
@@ -817,133 +1170,87 @@
             const idLote = Date.now().toString();
             for (let tr of filas) {
                 const zona = tr.querySelector('.inp-zona').value;
-                const tipo = tr.querySelector('.inp-tipo').value;
-                const color = tr.querySelector('.inp-color').value;
-                const tarimas = tr.querySelector('.inp-tarimas').value;
-                const torres = tr.querySelector('.inp-torres').value;
-                const charolas = tr.querySelector('.inp-charolas').value;
-                const total = tr.querySelector('.total-fila').textContent;
-                if (zona) {
-                    await apiPost({ action: 'guardarInventario', idLote, zona, tipo, color, tarimas, torres, charolas, total });
-                    guardados++;
-                }
+                if (!zona) continue;
+                await apiPost({ action: 'guardarInventario', idLote, zona, tipo: tr.querySelector('.inp-tipo').value, color: tr.querySelector('.inp-color').value, tarimas: tr.querySelector('.inp-tarimas').value, torres: tr.querySelector('.inp-torres').value, charolas: tr.querySelector('.inp-charolas').value, total: tr.querySelector('.total-fila').textContent });
+                guardados++;
             }
-            if (guardados > 0) {
-                alert(`✅ Se guardaron ${guardados} registros.`);
-                cerrarModal('modalInventario');
-                await cargarDatos();
-            } else { alert('⚠️ No hay filas con Zona seleccionada.'); }
+            if (guardados > 0) { alert(`✅ Se guardaron ${guardados} registros.`); cerrarModal('modalInventario'); await cargarDatos(); } 
+            else { alert('⚠️ No hay filas con Zona seleccionada.'); }
         } finally { hideLoader(); document.getElementById('btnGuardarInv').disabled = false; }
     }
 
     async function guardarManufactura() {
         showLoader(); document.getElementById('btnGuardarManu').disabled = true;
         try {
-            const data = {
-                action: 'guardarManufactura',
-                idLote: Date.now().toString(),
-                pollos: document.querySelectorAll('.inp-manu')[0].value,
-                lavadora: document.querySelectorAll('.inp-manu')[1].value,
-                linea: document.querySelectorAll('.inp-manu')[2].value,
-                cruce: document.querySelectorAll('.inp-manu')[3].value,
-                cd1: document.querySelectorAll('.inp-manu')[4].value,
-                cd2: document.querySelectorAll('.inp-manu')[5].value,
-                cd3: document.querySelectorAll('.inp-manu')[6].value,
-                camara: document.querySelectorAll('.inp-manu')[7].value,
-                andenes: document.querySelectorAll('.inp-manu')[8].value,
-                congelador: document.querySelectorAll('.inp-manu')[9].value,
+            await apiPost({
+                action: 'guardarManufactura', idLote: Date.now().toString(),
+                pollos: document.querySelectorAll('.inp-manu')[0].value, lavadora: document.querySelectorAll('.inp-manu')[1].value,
+                linea: document.querySelectorAll('.inp-manu')[2].value, cruce: document.querySelectorAll('.inp-manu')[3].value,
+                cd1: document.querySelectorAll('.inp-manu')[4].value, cd2: document.querySelectorAll('.inp-manu')[5].value,
+                cd3: document.querySelectorAll('.inp-manu')[6].value, camara: document.querySelectorAll('.inp-manu')[7].value,
+                andenes: document.querySelectorAll('.inp-manu')[8].value, congelador: document.querySelectorAll('.inp-manu')[9].value,
                 total: document.getElementById('totalManuForm').textContent
-            };
-            await apiPost(data);
-            alert('✅ Manufactura guardada.');
-            cerrarModal('modalManufactura'); await cargarDatos();
+            });
+            alert('✅ Manufactura guardada.'); cerrarModal('modalManufactura'); await cargarDatos();
         } finally { hideLoader(); document.getElementById('btnGuardarManu').disabled = false; }
     }
 
     async function guardarTlahuac(factor) {
-        showLoader();
-        document.getElementById('btnSalidaTl').disabled = true;
-        document.getElementById('btnEntradaTl').disabled = true;
+        showLoader(); document.getElementById('btnSalidaTl').disabled = true; document.getElementById('btnEntradaTl').disabled = true;
         try {
-            const data = {
-                action: 'guardarTlahuac',
-                idLote: Date.now().toString(),
-                unidad: document.getElementById('tlahuacUnidad').value,
-                charolasTarima: document.getElementById('tlahuacCharolasTarima').value,
-                azul: (parseInt(document.getElementById('tlahuacAzulInput').value)||0) * factor,
-                verde: (parseInt(document.getElementById('tlahuacVerdeInput').value)||0) * factor,
-                rojo: (parseInt(document.getElementById('tlahuacRojoInput').value)||0) * factor,
-                amarillo: (parseInt(document.getElementById('tlahuacAmarilloInput').value)||0) * factor
-            };
+            const data = { action: 'guardarTlahuac', idLote: Date.now().toString(), unidad: document.getElementById('tlahuacUnidad').value, charolasTarima: document.getElementById('tlahuacCharolasTarima').value, azul: (parseInt(document.getElementById('tlahuacAzulInput').value)||0) * factor, verde: (parseInt(document.getElementById('tlahuacVerdeInput').value)||0) * factor, rojo: (parseInt(document.getElementById('tlahuacRojoInput').value)||0) * factor, amarillo: (parseInt(document.getElementById('tlahuacAmarilloInput').value)||0) * factor };
             if (!data.unidad) { alert('⚠️ Escribe el número de unidad.'); return; }
             await apiPost(data);
-            alert(factor > 0 ? '✅ Entrada registrada.' : '✅ Salida registrada.');
-            cerrarModal('modalTlahuac'); await cargarDatos();
-        } finally {
-            hideLoader();
-            document.getElementById('btnSalidaTl').disabled = false;
-            document.getElementById('btnEntradaTl').disabled = false;
-        }
+            alert(factor > 0 ? '✅ Entrada registrada.' : '✅ Salida registrada.'); cerrarModal('modalTlahuac'); await cargarDatos();
+        } finally { hideLoader(); document.getElementById('btnSalidaTl').disabled = false; document.getElementById('btnEntradaTl').disabled = false; }
     }
 
     async function guardarAlmacen(factor) {
-        showLoader();
-        document.getElementById('btnSalidaAl').disabled = true;
-        document.getElementById('btnEntradaAl').disabled = true;
+        showLoader(); document.getElementById('btnSalidaAl').disabled = true; document.getElementById('btnEntradaAl').disabled = true;
         try {
-            const data = {
-                action: 'guardarAlmacen',
-                idLote: Date.now().toString(),
-                almacen: document.getElementById('almacenNombre').value,
-                charolasTarima: document.getElementById('almacenCharolasTarima').value,
-                azul: (parseInt(document.getElementById('almacenAzulInput').value)||0) * factor,
-                verde: (parseInt(document.getElementById('almacenVerdeInput').value)||0) * factor,
-                rojo: (parseInt(document.getElementById('almacenRojoInput').value)||0) * factor,
-                amarillo: (parseInt(document.getElementById('almacenAmarilloInput').value)||0) * factor
-            };
+            const data = { action: 'guardarAlmacen', idLote: Date.now().toString(), almacen: document.getElementById('almacenNombre').value, charolasTarima: document.getElementById('almacenCharolasTarima').value, azul: (parseInt(document.getElementById('almacenAzulInput').value)||0) * factor, verde: (parseInt(document.getElementById('almacenVerdeInput').value)||0) * factor, rojo: (parseInt(document.getElementById('almacenRojoInput').value)||0) * factor, amarillo: (parseInt(document.getElementById('almacenAmarilloInput').value)||0) * factor };
             if (!data.almacen) { alert('⚠️ Escribe el nombre del almacén.'); return; }
             await apiPost(data);
-            alert(factor > 0 ? '✅ Entrada registrada.' : '✅ Salida registrada.');
-            cerrarModal('modalAlmacenes'); await cargarDatos();
-        } finally {
-            hideLoader();
-            document.getElementById('btnSalidaAl').disabled = false;
-            document.getElementById('btnEntradaAl').disabled = false;
-        }
+            alert(factor > 0 ? '✅ Entrada registrada.' : '✅ Salida registrada.'); cerrarModal('modalAlmacenes'); await cargarDatos();
+        } finally { hideLoader(); document.getElementById('btnSalidaAl').disabled = false; document.getElementById('btnEntradaAl').disabled = false; }
     }
 
     async function cargarDatos() {
         showLoader(); document.getElementById('btnRefresh').disabled = true;
         try {
             const [resGeneral, resLavado, resEntradas, resLimpias] = await Promise.all([
-                apiGet('getAllData'),
-                apiGetLavado(),
-                apiGetEntradas(),
-                apiGetLimpias()
+                apiGet('getAllData'), apiGetLavado(), apiGetEntradas(), apiGetLimpias()
             ]);
-
             if (resGeneral && resGeneral.success) {
                 datosGlobales.inventario = resGeneral.inventario || [];
                 datosGlobales.tlahuac = resGeneral.tlahuac || [];
                 datosGlobales.almacenes = resGeneral.almacenes || [];
                 datosGlobales.manufactura = resGeneral.manufactura || [];
             }
-            if (resLavado && resLavado.success && Array.isArray(resLavado.data)) {
-                datosGlobales.lavado = resLavado.data;
-            } else { datosGlobales.lavado = []; }
+            datosGlobales.lavado = (resLavado && resLavado.success && Array.isArray(resLavado.data)) ? resLavado.data : [];
+            datosGlobales.entradas = (resEntradas && resEntradas.success && Array.isArray(resEntradas.data)) ? resEntradas.data : [];
+            datosGlobales.limpias = (resLimpias && resLimpias.success && Array.isArray(resLimpias.data)) ? resLimpias.data : [];
+
+            const resBD = await fetch(`${APPS_SCRIPT_URL}?action=getAllData`);
+            const dataBDJson = await resBD.json();
+            if (dataBDJson.success) datosBD = dataBDJson.data || [];
             
-            if (resEntradas && resEntradas.success && Array.isArray(resEntradas.data)) {
-                datosGlobales.entradas = resEntradas.data;
-            } else { datosGlobales.entradas = []; }
+            const resEnv = await fetch(`${APPS_SCRIPT_URL}?action=getEnviosPendientesGeneral`);
+            const dataEnv = await resEnv.json();
+            if (dataEnv.success) enviosPendientes = dataEnv.envios || [];
             
-            if (resLimpias && resLimpias.success && Array.isArray(resLimpias.data)) {
-                datosGlobales.limpias = resLimpias.data;
-            } else { datosGlobales.limpias = []; }
+            semanasDisponibles = extraerSemanas();
+            if (semanasDisponibles.length > 0) {
+                semanaActual = `${semanasDisponibles[0].año}-${semanasDisponibles[0].semana}`;
+            } else {
+                const hoy = new Date(); const numSemana = obtenerNumeroSemana(hoy); const año = hoy.getFullYear();
+                semanasDisponibles = [{ año, semana: numSemana, fecha: obtenerInicioSemana(hoy) }];
+                semanaActual = `${año}-${numSemana}`;
+            }
 
             procesarDatosYFiltros();
         } catch (e) {
-            console.error(e);
-            alert('Error al cargar datos: ' + e.message);
+            console.error(e); alert('Error al cargar datos: ' + e.message);
         } finally {
             hideLoader(); document.getElementById('btnRefresh').disabled = false;
         }
@@ -951,17 +1258,10 @@
 
     function procesarDatosYFiltros() {
         const semanasSet = new Set();
-        (datosGlobales.inventario || []).forEach(row => {
-            if (row['Fecha']) semanasSet.add(obtenerKeySemana(row['Fecha']));
-        });
-        if (semanasSet.size === 0) {
-            (datosGlobales.manufactura || []).forEach(row => {
-                if (row['Fecha']) semanasSet.add(obtenerKeySemana(row['Fecha']));
-            });
-        }
+        (datosGlobales.inventario || []).forEach(row => { if (row['Fecha']) semanasSet.add(obtenerKeySemana(row['Fecha'])); });
+        if (semanasSet.size === 0) (datosGlobales.manufactura || []).forEach(row => { if (row['Fecha']) semanasSet.add(obtenerKeySemana(row['Fecha'])); });
         const semanasArr = Array.from(semanasSet).sort((a, b) => {
-            if (a === 'Sin Semana') return 1;
-            if (b === 'Sin Semana') return -1;
+            if (a === 'Sin Semana') return 1; if (b === 'Sin Semana') return -1;
             const pA = a.split('/'); const pB = b.split('/');
             return new Date(pA[2], pA[1]-1, pA[0]) - new Date(pB[2], pB[1]-1, pB[0]);
         });
@@ -970,35 +1270,27 @@
         selectSemana.innerHTML = '<option value="all">Todos los registros</option>';
         semanasArr.forEach(s => {
             if (s === 'Sin Semana') return;
-            const opt = document.createElement('option');
-            opt.value = s;
-            opt.textContent = `Semana del ${s}`;
-            selectSemana.appendChild(opt);
+            const opt = document.createElement('option'); opt.value = s; opt.textContent = `Semana del ${s}`; selectSemana.appendChild(opt);
         });
-        if (Array.from(selectSemana.options).some(o => o.value === valorActual)) {
-            selectSemana.value = valorActual;
-        }
+        if (Array.from(selectSemana.options).some(o => o.value === valorActual)) selectSemana.value = valorActual;
         aplicarFiltroSemana();
     }
 
     function aplicarFiltroSemana() {
         const semanaSel = document.getElementById('filtroSemana').value;
-        const semanaActual = obtenerSemanaActual();
+        const semanaActualInv = obtenerSemanaActual();
 
-        const invSemana = (datosGlobales.inventario || []).some(r => obtenerKeySemana(r['Fecha']) === semanaActual);
-        const manuSemana = (datosGlobales.manufactura || []).some(r => obtenerKeySemana(r['Fecha']) === semanaActual);
+        const invSemana = (datosGlobales.inventario || []).some(r => obtenerKeySemana(r['Fecha']) === semanaActualInv);
+        const manuSemana = (datosGlobales.manufactura || []).some(r => obtenerKeySemana(r['Fecha']) === semanaActualInv);
 
         const btnInv = document.getElementById('btnInvGeneral');
         const btnManu = document.getElementById('btnManufactura');
-
-        if (invSemana) { btnInv.classList.add('btn-bloqueado'); btnInv.innerHTML = '🔒 Inv. Registrado'; }
+        if (invSemana) { btnInv.classList.add('btn-bloqueado'); btnInv.innerHTML = '🔒 Inv. Registrado'; } 
         else { btnInv.classList.remove('btn-bloqueado'); btnInv.innerHTML = '➕ Inv. General'; }
-
-        if (manuSemana) { btnManu.classList.add('btn-bloqueado'); btnManu.innerHTML = '🔒 Manu. Registrada'; }
+        if (manuSemana) { btnManu.classList.add('btn-bloqueado'); btnManu.innerHTML = '🔒 Manu. Registrada'; } 
         else { btnManu.classList.remove('btn-bloqueado'); btnManu.innerHTML = '🏭 Manufactura'; }
 
-        let invDeLaSemana = [];
-        let manuDeLaSemana = [];
+        let invDeLaSemana = [], manuDeLaSemana = [];
         if (semanaSel === 'all') {
             const lastInv = (datosGlobales.inventario || [])[datosGlobales.inventario.length - 1];
             const lastManu = (datosGlobales.manufactura || [])[datosGlobales.manufactura.length - 1];
@@ -1012,109 +1304,95 @@
         let totalInv = 0;
         invDeLaSemana.forEach(r => totalInv += parseInt(r['Total']) || 0);
         document.getElementById('totalUltimo').textContent = totalInv;
-        const fechaInvTxt = invDeLaSemana.length > 0 ? invDeLaSemana[0]['Fecha'] : '--/--/----';
-        document.getElementById('tituloInv').textContent = `Inventario Lunes ${fechaInvTxt}`;
-        datosDetalleUltimo = invDeLaSemana;
-        totalDetalleUltimo = totalInv;
+        document.getElementById('tituloInv').textContent = `Inventario Lunes ${invDeLaSemana.length > 0 ? invDeLaSemana[0]['Fecha'] : '--/--/----'}`;
+        datosDetalleUltimo = invDeLaSemana; totalDetalleUltimo = totalInv;
 
         let totalManu = 0;
         if (manuDeLaSemana.length > 0) totalManu = parseInt(manuDeLaSemana[0]['Total']) || 0;
         document.getElementById('totalManu').textContent = totalManu;
-        const fechaManuTxt = manuDeLaSemana.length > 0 ? manuDeLaSemana[0]['Fecha'] : '--/--/----';
-        document.getElementById('tituloManu').textContent = `Manufactura Lunes ${fechaManuTxt}`;
-        datosDetalleManu = manuDeLaSemana;
-        totalDetalleManu = totalManu;
+        document.getElementById('tituloManu').textContent = `Manufactura Lunes ${manuDeLaSemana.length > 0 ? manuDeLaSemana[0]['Fecha'] : '--/--/----'}`;
+        datosDetalleManu = manuDeLaSemana; totalDetalleManu = totalManu;
 
-        let tAzulTar=0, tVerdeTar=0, tRojoTar=0, tAmarilloTar=0;
-        let tAzulChar=0, tVerdeChar=0, tRojoChar=0, tAmarilloChar=0;
+        let tAzulTar=0, tVerdeTar=0, tRojoTar=0, tAmarilloTar=0, tAzulChar=0, tVerdeChar=0, tRojoChar=0, tAmarilloChar=0;
         (datosGlobales.tlahuac || []).forEach(t => {
             const cT = parseInt(t['Charolas/Tarima']) || 0;
-            const a = parseInt(t['Azul'])||0;
-            const v = parseInt(t['Verde'])||0;
-            const r = parseInt(t['Rojo'])||0;
-            const am = parseInt(t['Amarillo'])||0;
+            const a = parseInt(t['Azul'])||0, v = parseInt(t['Verde'])||0, r = parseInt(t['Rojo'])||0, am = parseInt(t['Amarillo'])||0;
             tAzulTar += a; tVerdeTar += v; tRojoTar += r; tAmarilloTar += am;
             tAzulChar += a * cT; tVerdeChar += v * cT; tRojoChar += r * cT; tAmarilloChar += am * cT;
         });
-        document.getElementById('tlahuacAzulTar').textContent = tAzulTar;
-        document.getElementById('tlahuacVerdeTar').textContent = tVerdeTar;
-        document.getElementById('tlahuacRojoTar').textContent = tRojoTar;
-        document.getElementById('tlahuacAmarilloTar').textContent = tAmarilloTar;
-        document.getElementById('tlahuacAzul').textContent = tAzulChar;
-        document.getElementById('tlahuacVerde').textContent = tVerdeChar;
-        document.getElementById('tlahuacRojo').textContent = tRojoChar;
-        document.getElementById('tlahuacAmarillo').textContent = tAmarilloChar;
+        document.getElementById('tlahuacAzulTar').textContent = tAzulTar; document.getElementById('tlahuacVerdeTar').textContent = tVerdeTar; document.getElementById('tlahuacRojoTar').textContent = tRojoTar; document.getElementById('tlahuacAmarilloTar').textContent = tAmarilloTar;
+        document.getElementById('tlahuacAzul').textContent = tAzulChar; document.getElementById('tlahuacVerde').textContent = tVerdeChar; document.getElementById('tlahuacRojo').textContent = tRojoChar; document.getElementById('tlahuacAmarillo').textContent = tAmarilloChar;
 
-        let aAzulTar=0, aVerdeTar=0, aRojoTar=0, aAmarilloTar=0;
-        let aAzulChar=0, aVerdeChar=0, aRojoChar=0, aAmarilloChar=0;
+        let aAzulTar=0, aVerdeTar=0, aRojoTar=0, aAmarilloTar=0, aAzulChar=0, aVerdeChar=0, aRojoChar=0, aAmarilloChar=0;
         (datosGlobales.almacenes || []).forEach(a => {
             const cT = parseInt(a['Charolas/Tarima']) || 0;
-            const az = parseInt(a['Azul'])||0;
-            const v = parseInt(a['Verde'])||0;
-            const r = parseInt(a['Rojo'])||0;
-            const am = parseInt(a['Amarillo'])||0;
+            const az = parseInt(a['Azul'])||0, v = parseInt(a['Verde'])||0, r = parseInt(a['Rojo'])||0, am = parseInt(a['Amarillo'])||0;
             aAzulTar += az; aVerdeTar += v; aRojoTar += r; aAmarilloTar += am;
             aAzulChar += az * cT; aVerdeChar += v * cT; aRojoChar += r * cT; aAmarilloChar += am * cT;
         });
-        document.getElementById('almacenAzulTar').textContent = aAzulTar;
-        document.getElementById('almacenVerdeTar').textContent = aVerdeTar;
-        document.getElementById('almacenRojoTar').textContent = aRojoTar;
-        document.getElementById('almacenAmarilloTar').textContent = aAmarilloTar;
-        document.getElementById('almacenAzul').textContent = aAzulChar;
-        document.getElementById('almacenVerde').textContent = aVerdeChar;
-        document.getElementById('almacenRojo').textContent = aRojoChar;
-        document.getElementById('almacenAmarillo').textContent = aAmarilloChar;
+        document.getElementById('almacenAzulTar').textContent = aAzulTar; document.getElementById('almacenVerdeTar').textContent = aVerdeTar; document.getElementById('almacenRojoTar').textContent = aRojoTar; document.getElementById('almacenAmarilloTar').textContent = aAmarilloTar;
+        document.getElementById('almacenAzul').textContent = aAzulChar; document.getElementById('almacenVerde').textContent = aVerdeChar; document.getElementById('almacenRojo').textContent = aRojoChar; document.getElementById('almacenAmarillo').textContent = aAmarilloChar;
 
-        // ============================================
-        // CALCULOS TARJETA INVENTARIO ALMACÉN
-        // ============================================
         const tarimasSalidas = calcularSalidasSemana();
         const charolasSalidas = tarimasSalidas * CHAROLAS_POR_TARIMA;
         const entradasCharolas = calcularEntradasSemana();
 
-        let sumaRetornos = 0;
-        let sumaDestrucciones = 0;
-        invDeLaSemana.forEach(r => {
-            if (r['Tipo'] === 'Retorno') sumaRetornos += parseInt(r['Total']) || 0;
-            if (r['Tipo'] === 'Destrucción') sumaDestrucciones += parseInt(r['Total']) || 0;
-        });
-
         const azulLimpiaTotal = calcularAzulLimpia();
         const verdeLimpiaTotal = calcularVerdeLimpia();
 
-        const inventarioFinal = (sumaRetornos + sumaDestrucciones) + azulLimpiaTotal + verdeLimpiaTotal + entradasCharolas - charolasSalidas;
-        
+        const retornoFinal = totalInv + entradasCharolas - azulLimpiaTotal - verdeLimpiaTotal - charolasSalidas;
+        const inventarioFinal = retornoFinal + azulLimpiaTotal + verdeLimpiaTotal;
+
         document.getElementById('salidasTarimas').textContent = tarimasSalidas.toLocaleString('es-MX');
         document.getElementById('salidasCharolas').textContent = charolasSalidas.toLocaleString('es-MX');
         document.getElementById('entradasCharolas').textContent = entradasCharolas.toLocaleString('es-MX');
         document.getElementById('inventarioCharolas').textContent = inventarioFinal.toLocaleString('es-MX');
-        
-        const retornoFinal = inventarioFinal - azulLimpiaTotal - verdeLimpiaTotal;
-        
         document.getElementById('invRetorno').textContent = retornoFinal.toLocaleString('es-MX');
         document.getElementById('invAzulLimpia').textContent = azulLimpiaTotal.toLocaleString('es-MX');
         document.getElementById('invVerdeLimpia').textContent = verdeLimpiaTotal.toLocaleString('es-MX');
 
-        // Guardar datos globales para el corte de WhatsApp
         tAzulTarGlobal = tAzulTar; tVerdeTarGlobal = tVerdeTar; tRojoTarGlobal = tRojoTar; tAmarilloTarGlobal = tAmarilloTar;
         totalTlahuacGlobal = tAzulChar + tVerdeChar + tRojoChar + tAmarilloChar;
-        
         aAzulTarGlobal = aAzulTar; aVerdeTarGlobal = aVerdeTar; aRojoTarGlobal = aRojoTar; aAmarilloTarGlobal = aAmarilloTar;
         totalAlmacenesGlobal = aAzulChar + aVerdeChar + aRojoChar + aAmarilloChar;
 
         const hoy = new Date();
-        document.getElementById('fechaConsumidas').textContent =
-            `${hoy.getDate().toString().padStart(2,'0')}/${(hoy.getMonth()+1).toString().padStart(2,'0')}/${hoy.getFullYear()}`;
+        document.getElementById('fechaConsumidas').textContent = `${hoy.getDate().toString().padStart(2,'0')}/${(hoy.getMonth()+1).toString().padStart(2,'0')}/${hoy.getFullYear()}`;
 
-        const todasSemanasSet = new Set();
-        (datosGlobales.inventario || []).forEach(r => { if(r['Fecha']) todasSemanasSet.add(obtenerKeySemana(r['Fecha'])); });
-        if (todasSemanasSet.size === 0) (datosGlobales.manufactura || []).forEach(r => { if(r['Fecha']) todasSemanasSet.add(obtenerKeySemana(r['Fecha'])); });
-        const todasSemanasArr = Array.from(todasSemanasSet).filter(s => s !== 'Sin Semana').sort((a, b) => {
-            const pA = a.split('/'); const pB = b.split('/');
-            return new Date(pA[2], pA[1]-1, pA[0]) - new Date(pB[2], pB[1]-1, pB[0]);
+        renderizarCharolasLila();
+    }
+
+    function renderizarCharolasLila() {
+        const grid = document.getElementById('cedisGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        if (!semanaActual || semanasDisponibles.length === 0) {
+            grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding: 20px; color:#888;">Cargando datos...</div>'; return;
+        }
+
+        CEDIS_LIST.forEach(cedis => {
+            const data = calcularPorSemana(cedis, semanaActual);
+            const envios = obtenerEnviosPorCedis(cedis);
+            
+            let transitoLila = 0, transitoCordoba = 0;
+            envios.forEach(e => { transitoLila += parseInt(e.cantidadLila) || 0; transitoCordoba += parseInt(e.cantidadCordoba) || 0; });
+
+            const card = document.createElement('div');
+            card.className = 'cedis-card';
+            card.innerHTML = `
+                <div class="cedis-title">${cedis}</div>
+                <div class="cedis-data">
+                    <div class="cedis-section-lbl" style="border-bottom: 1px solid #E9D5FF; padding-bottom: 2px; margin-bottom: 4px;">Inventario Actual</div>
+                    <div class="cedis-line"><span class="tag lila">Lila</span><span class="num lila">${data.actualLila.toLocaleString()}</span></div>
+                    <div class="cedis-line"><span class="tag cordoba">Córdoba</span><span class="num cordoba">${data.actualCordoba.toLocaleString()}</span></div>
+                    <div class="cedis-section-lbl" style="margin-top: 6px; border-top: 1px dashed #D8B4FE; padding-top: 6px;">En Tránsito</div>
+                    <div class="cedis-line"><span class="tag lila">Lila</span><span class="num lila">${transitoLila.toLocaleString()}</span></div>
+                    <div class="cedis-line"><span class="tag cordoba">Córdoba</span><span class="num cordoba">${transitoCordoba.toLocaleString()}</span></div>
+                </div>
+            `;
+            grid.appendChild(card);
         });
-        const semanasGrafica = todasSemanasArr.slice(0, 10).reverse();
-        renderizarGraficaBarras(semanasGrafica);
     }
 
     function verDetalle(tipo) {
@@ -1139,219 +1417,155 @@
                 datos.forEach(r => { porZona[r['Zona']] = (porZona[r['Zona']] || 0) + (parseInt(r['Total']) || 0); });
                 for (let z in porZona) { if (porZona[z] !== 0) html += `<tr><td style="text-align: left; font-weight:600;">${z}</td><td style="text-align: right; font-weight:800;">${porZona[z]}</td></tr>`; }
             }
-
             if (html === '') html = '<tr><td colspan="2" style="text-align:center;">Sin registros</td></tr>';
             document.getElementById('detalleBody').innerHTML = html;
             hideLoader(); abrirModal('modalDetalle');
         }, 300);
     }
 
-    function renderizarGraficaBarras(semanas) {
-        if (window.innerWidth <= 1024) return; 
+    document.addEventListener('wheel', function(e) { if (document.activeElement.type === 'number') document.activeElement.blur(); }, { passive: true });
 
-        const ctx = document.getElementById('chartGap').getContext('2d');
-        if (chartGapInstance) chartGapInstance.destroy();
-        const labels = [];
-        const values = [];
-        semanas.forEach(sem => {
-            const lunes = obtenerLunesDeFecha(sem + ' 00:00');
-            if (!lunes) return;
-            const domingo = new Date(lunes);
-            domingo.setDate(lunes.getDate() + 6);
-            domingo.setHours(23,59,59);
+    // ============================================
+    // ENVIAR CORTE POR WHATSAPP
+    // ============================================
+    async function enviarCorteWhatsApp() {
+        showLoader();
+        try {
+            // 🔧 Se obtiene el resumen del turno directamente
+            const d = await calcularResumenTurnoAutonomo();
+            
+            if (!d.registros || d.registros === 0) {
+                alert('⚠️ El turno actual no tiene registros.\nAsegúrate de que haya capturas en el turno actual.');
+                hideLoader();
+                return;
+            }
 
-            let totalSemana = 0;
-            (datosGlobales.inventario || []).filter(x => obtenerKeySemana(x['Fecha']) === sem).forEach(r => totalSemana += parseInt(r['Total']) || 0);
-            (datosGlobales.manufactura || []).filter(x => obtenerKeySemana(x['Fecha']) === sem).forEach(r => totalSemana += parseInt(r['Total']) || 0);
+            const formatNum = (num) => new Intl.NumberFormat('es-MX').format(num);
+            const _num = (n) => { const v = Number(String(n == null ? '' : n).replace(/,/g, '').trim()); return isNaN(v) ? 0 : v; };
 
-            let tAcum = 0;
-            (datosGlobales.tlahuac || []).forEach(x => {
-                if(!x['Fecha']) return;
-                const fechaLimpia = x['Fecha'].split(' ')[0];
-                const p = fechaLimpia.split('/');
-                if(p.length === 3) {
-                    const d = new Date(p[2], p[1]-1, p[0]);
-                    if (d <= domingo) {
-                        const cT = parseInt(x['Charolas/Tarima']) || 0;
-                        tAcum += ((parseInt(x['Azul'])||0) + (parseInt(x['Verde'])||0) + (parseInt(x['Rojo'])||0) + (parseInt(x['Amarillo'])||0)) * cT;
-                    }
-                }
+            // Resumen del Turno
+            document.getElementById('corteFechaTurno').innerHTML = `📅 <b>${d.fecha || 'N/A'}</b> | 🔄 Turno: <b>${d.turno}</b>`;
+            document.getElementById('corteRegistros').textContent = d.registros;
+            document.getElementById('corteTiendas').textContent = d.tiendas;
+            document.getElementById('corteDominos').textContent = formatNum(d.dominos);
+            document.getElementById('corteStarbucks').textContent = formatNum(d.starbucks);
+
+            // Inventario
+            const invAproximado = _num(document.getElementById('inventarioCharolas').textContent);
+            const invRetorno = _num(document.getElementById('invRetorno').textContent);
+            const invAzul = _num(document.getElementById('invAzulLimpia').textContent);
+            const invVerde = _num(document.getElementById('invVerdeLimpia').textContent);
+            
+            document.getElementById('corteInvAprox').textContent = formatNum(invAproximado);
+            document.getElementById('corteInvRetorno').textContent = formatNum(invRetorno);
+            document.getElementById('corteInvAzul').textContent = formatNum(invAzul);
+            document.getElementById('corteInvVerde').textContent = formatNum(invVerde);
+
+            const totalGeneral = invAproximado + totalTlahuacGlobal + totalAlmacenesGlobal;
+            
+            // Tlahuac
+            let htmlTl = '', tieneTl = false; const mult = 150;
+            if (tAzulTarGlobal > 0) { htmlTl += `<div class="corte-list-item">🔵 Azul: <strong>${tAzulTarGlobal} tarimas</strong> (${formatNum(tAzulTarGlobal * mult)} charolas)</div>`; tieneTl = true; }
+            if (tVerdeTarGlobal > 0) { htmlTl += `<div class="corte-list-item">🟢 Verde: <strong>${tVerdeTarGlobal} tarimas</strong> (${formatNum(tVerdeTarGlobal * mult)} charolas)</div>`; tieneTl = true; }
+            if (tRojoTarGlobal > 0) { htmlTl += `<div class="corte-list-item">🔴 Rojo: <strong>${tRojoTarGlobal} tarimas</strong> (${formatNum(tRojoTarGlobal * mult)} charolas)</div>`; tieneTl = true; }
+            if (tAmarilloTarGlobal > 0) { htmlTl += `<div class="corte-list-item">🟡 Amarillo: <strong>${tAmarilloTarGlobal} tarimas</strong> (${formatNum(tAmarilloTarGlobal * mult)} charolas)</div>`; tieneTl = true; }
+
+            if (tieneTl) {
+                const totalTarimasTl = tAzulTarGlobal + tVerdeTarGlobal + tRojoTarGlobal + tAmarilloTarGlobal;
+                htmlTl += `<div style="margin-top: 5px; border-top: 1px dashed #E2E8F0; padding-top: 5px;" class="corte-list-item">📦 Total Tlahuac: <strong>${totalTarimasTl} tarimas</strong></div>`;
+                document.getElementById('corteTlahuacLineas').innerHTML = htmlTl;
+                document.getElementById('corteBloqueTlahuac').style.display = 'block';
+            } else { document.getElementById('corteBloqueTlahuac').style.display = 'none'; }
+
+            // Almacenes
+            let htmlAl = '', tieneAl = false;
+            if (aAzulTarGlobal > 0) { htmlAl += `<div class="corte-list-item">🔵 Azul: <strong>${aAzulTarGlobal} tarimas</strong> (${formatNum(aAzulTarGlobal * mult)} charolas)</div>`; tieneAl = true; }
+            if (aVerdeTarGlobal > 0) { htmlAl += `<div class="corte-list-item">🟢 Verde: <strong>${aVerdeTarGlobal} tarimas</strong> (${formatNum(aVerdeTarGlobal * mult)} charolas)</div>`; tieneAl = true; }
+            if (aRojoTarGlobal > 0) { htmlAl += `<div class="corte-list-item">🔴 Rojo: <strong>${aRojoTarGlobal} tarimas</strong> (${formatNum(aRojoTarGlobal * mult)} charolas)</div>`; tieneAl = true; }
+            if (aAmarilloTarGlobal > 0) { htmlAl += `<div class="corte-list-item">🟡 Amarillo: <strong>${aAmarilloTarGlobal} tarimas</strong> (${formatNum(aAmarilloTarGlobal * mult)} charolas)</div>`; tieneAl = true; }
+
+            if (tieneAl) {
+                const totalTarimasAl = aAzulTarGlobal + aVerdeTarGlobal + aRojoTarGlobal + aAmarilloTarGlobal;
+                htmlAl += `<div style="margin-top: 5px; border-top: 1px dashed #E2E8F0; padding-top: 5px;" class="corte-list-item">🏭 Total Almacenes: <strong>${totalTarimasAl} tarimas</strong></div>`;
+                document.getElementById('corteAlmacenesLineas').innerHTML = htmlAl;
+                document.getElementById('corteBloqueAlmacenes').style.display = 'block';
+            } else { document.getElementById('corteBloqueAlmacenes').style.display = 'none'; }
+
+            // Charolas Lila
+
+            // Charolas Lila
+            let htmlLila = '';
+            CEDIS_LIST.forEach(cedis => {
+                const data = calcularPorSemana(cedis, semanaActual);
+                const envios = obtenerEnviosPorCedis(cedis);
+                let tLila = 0, tCordoba = 0;
+                envios.forEach(e => { tLila += parseInt(e.cantidadLila) || 0; tCordoba += parseInt(e.cantidadCordoba) || 0; });
+
+                htmlLila += `
+                <div style="background: #F8FAFC; border-radius: 8px; padding: 10px; margin-bottom: 8px; border: 1px solid #E2E8F0;">
+                    <div style="font-size: 0.9rem; font-weight: 900; color: #0F172A; margin-bottom: 6px; border-bottom: 1px solid #E2E8F0; padding-bottom: 4px;">${cedis}</div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                        <div>
+                            <div style="font-size: 0.65rem; color: #64748B; font-weight: 800; text-transform: uppercase;">Actual</div>
+                            <div style="font-size: 0.85rem; font-weight: 900; color: #6B21A8;">Lila: ${data.actualLila.toLocaleString()}</div>
+                            <div style="font-size: 0.85rem; font-weight: 900; color: #0E7490;">Córdoba: ${data.actualCordoba.toLocaleString()}</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 0.65rem; color: #64748B; font-weight: 800; text-transform: uppercase;">Tránsito</div>
+                            <div style="font-size: 0.85rem; font-weight: 900; color: #6B21A8;">Lila: ${tLila.toLocaleString()}</div>
+                            <div style="font-size: 0.85rem; font-weight: 900; color: #0E7490;">Córdoba: ${tCordoba.toLocaleString()}</div>
+                        </div>
+                    </div>
+                </div>`;
             });
-            totalSemana += tAcum;
+            document.getElementById('corteLilaLineas').innerHTML = htmlLila;
 
-            let aAcum = 0;
-            (datosGlobales.almacenes || []).forEach(x => {
-                if(!x['Fecha']) return;
-                const fechaLimpia = x['Fecha'].split(' ')[0];
-                const p = fechaLimpia.split('/');
-                if(p.length === 3) {
-                    const d = new Date(p[2], p[1]-1, p[0]);
-                    if (d <= domingo) {
-                        const cT = parseInt(x['Charolas/Tarima']) || 0;
-                        aAcum += ((parseInt(x['Azul'])||0) + (parseInt(x['Verde'])||0) + (parseInt(x['Rojo'])||0) + (parseInt(x['Amarillo'])||0)) * cT;
-                    }
-                }
+            document.getElementById('modalCortePreview').classList.add('active');
+        } catch (e) {
+            console.error(e);
+            alert('❌ Error al generar el corte: ' + e.message);
+        } finally {
+            hideLoader();
+        }
+    }
+
+    async function copiarImagenCorte() {
+        const btn = document.getElementById('btnCopiarCorte');
+        const textoOriginal = btn.innerHTML;
+        
+        try {
+            btn.innerHTML = '⏳ Generando...';
+            btn.disabled = true;
+
+            const elemento = document.getElementById('corteParaImagen');
+            
+            const canvas = await html2canvas(elemento, {
+                scale: 2,
+                useCORS: true,
+                backgroundColor: '#F4F7F6'
             });
-            totalSemana += aAcum;
 
-            labels.push(`Semana ${sem}`);
-            values.push(totalSemana);
-        });
-        chartGapInstance = new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: labels,
-                datasets: [{ label: 'Sumatoria Total', data: values, backgroundColor: '#1A5F9E', borderRadius: 6, barPercentage: 0.6 }]
-            },
-            options: {
-                responsive: true, maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: { mode: 'index', intersect: false },
-                    datalabels: { anchor: 'end', align: 'top', font: { weight: 'bold', size: 11 }, color: '#0A2342', formatter: (val) => val !== 0 ? val : '' }
-                },
-                scales: { y: { beginAtZero: true, grace: '10%', ticks: { precision: 0 } } }
-            },
-            plugins: [ChartDataLabels]
-        });
+            canvas.toBlob(async function(blob) {
+                try {
+                    const item = new ClipboardItem({ "image/png": blob });
+                    await navigator.clipboard.write([item]);
+                    
+                    alert('✅ Imagen copiada al portapapeles.\n\nPuedes pegarla en tu chat de WhatsApp.');
+                    cerrarModal('modalCortePreview');
+                } catch (err) {
+                    console.error('Error al copiar:', err);
+                    alert('⚠️ Tu navegador no permitió copiar la imagen automáticamente. Por favor, toma una captura de pantalla del recuadro.');
+                }
+            }, 'image/png');
+
+        } catch (error) {
+            console.error(error);
+            alert('❌ Error al generar la imagen.');
+        } finally {
+            btn.innerHTML = textoOriginal;
+            btn.disabled = false;
+        }
     }
-
-    // Evitar que la rueda del mouse cambie los valores de los inputs numéricos
-    document.addEventListener('wheel', function(e) {
-        if (document.activeElement.type === 'number') {
-            document.activeElement.blur();
-        }
-    }, { passive: true });
-
-// ============================================
-// ENVIAR CORTE POR WHATSAPP DESDE INVENTARIO
-// ============================================
-function enviarCorteWhatsApp() {
-    const datosTurnoStr = localStorage.getItem('datosUltimoTurno');
-    
-    if (!datosTurnoStr) {
-        alert('⚠️ No se han cargado los datos del turno.\nPor favor, abre primero la pantalla del Repositorio y refresca para calcular el turno actual.');
-        return;
-    }
-
-    let d;
-    try {
-        d = JSON.parse(datosTurnoStr);
-    } catch(e) {
-        alert('⚠️ Error al leer los datos del turno guardados.');
-        return;
-    }
-
-    if (!d.registros || d.registros === 0) {
-        alert('⚠️ El último turno guardado no tiene registros.');
-        return;
-    }
-
-    const _num = (n) => {
-        const v = Number(String(n == null ? '' : n).replace(/,/g, '').trim());
-        return isNaN(v) ? 0 : v;
-    };
-    const formatNum = (num) => new Intl.NumberFormat('es-MX').format(num);
-
-    try {
-        // 1. DATOS DE LAS TARJETAS
-        const invAproximado = _num(document.getElementById('inventarioCharolas').textContent);
-        const invRetorno = _num(document.getElementById('invRetorno').textContent);
-        const invAzul = _num(document.getElementById('invAzulLimpia').textContent);
-        const invVerde = _num(document.getElementById('invVerdeLimpia').textContent);
-
-        const totalGeneral = invAproximado + totalTlahuacGlobal + totalAlmacenesGlobal;
-
-        // 2. CONSTRUIR BLOQUES DINÁMICOS PARA TLAHUAC Y ALMACENES
-        const multiplicador = 150; // 150 charolas por tarima para este reporte
-
-        // --- BLOQUE TLAHUAC ---
-        let txtTlahuac = '';
-        let tlahuacTieneDatos = false;
-        
-        if (tAzulTarGlobal > 0) {
-            txtTlahuac += `🔵 Azul: ${tAzulTarGlobal} tarimas (${formatNum(tAzulTarGlobal * multiplicador)} charolas)\n`;
-            tlahuacTieneDatos = true;
-        }
-        if (tVerdeTarGlobal > 0) {
-            txtTlahuac += `🟢 Verde: ${tVerdeTarGlobal} tarimas (${formatNum(tVerdeTarGlobal * multiplicador)} charolas)\n`;
-            tlahuacTieneDatos = true;
-        }
-        if (tRojoTarGlobal > 0) {
-            txtTlahuac += `🔴 Rojo: ${tRojoTarGlobal} tarimas (${formatNum(tRojoTarGlobal * multiplicador)} charolas)\n`;
-            tlahuacTieneDatos = true;
-        }
-        if (tAmarilloTarGlobal > 0) {
-            txtTlahuac += `🟡 Amarillo: ${tAmarilloTarGlobal} tarimas (${formatNum(tAmarilloTarGlobal * multiplicador)} charolas)\n`;
-            tlahuacTieneDatos = true;
-        }
-
-        let bloqueTlahuac = '';
-        if (tlahuacTieneDatos) {
-            const totalTarimasTl = tAzulTarGlobal + tVerdeTarGlobal + tRojoTarGlobal + tAmarilloTarGlobal;
-            bloqueTlahuac = `📍 *TLAHUAC (General)*\n${txtTlahuac}📦 *Total Tarimas: ${totalTarimasTl}* (${formatNum(totalTarimasTl * multiplicador)} charolas)\n\n`;
-        }
-
-        // --- BLOQUE ALMACENES ---
-        let txtAlmacenes = '';
-        let almacenesTieneDatos = false;
-        
-        if (aAzulTarGlobal > 0) {
-            txtAlmacenes += `🔵 Azul: ${aAzulTarGlobal} tarimas (${formatNum(aAzulTarGlobal * multiplicador)} charolas)\n`;
-            almacenesTieneDatos = true;
-        }
-        if (aVerdeTarGlobal > 0) {
-            txtAlmacenes += `🟢 Verde: ${aVerdeTarGlobal} tarimas (${formatNum(aVerdeTarGlobal * multiplicador)} charolas)\n`;
-            almacenesTieneDatos = true;
-        }
-        if (aRojoTarGlobal > 0) {
-            txtAlmacenes += `🔴 Rojo: ${aRojoTarGlobal} tarimas (${formatNum(aRojoTarGlobal * multiplicador)} charolas)\n`;
-            almacenesTieneDatos = true;
-        }
-        if (aAmarilloTarGlobal > 0) {
-            txtAlmacenes += `🟡 Amarillo: ${aAmarilloTarGlobal} tarimas (${formatNum(aAmarilloTarGlobal * multiplicador)} charolas)\n`;
-            almacenesTieneDatos = true;
-        }
-
-        let bloqueAlmacenes = '';
-        if (almacenesTieneDatos) {
-            const totalTarimasAl = aAzulTarGlobal + aVerdeTarGlobal + aRojoTarGlobal + aAmarilloTarGlobal;
-            bloqueAlmacenes = `🏭 *ALMACENES (General)*\n${txtAlmacenes}📦 *Total Tarimas: ${totalTarimasAl}* (${formatNum(totalTarimasAl * multiplicador)} charolas)\n\n`;
-        }
-
-        // 3. ARMAR EL MENSAJE FINAL
-        const mensaje = `📊 *CORTE DE TURNO* 📊
-━━━━━━━━━━━━━━━━━━━━━━━━━━
-📅 Fecha del turno: *${d.fecha || 'N/A'}*
-🔄 Turno: *${d.turno}*
-━━━━━━━━━━━━━━━━━━━━━━━━━━
-📋 *RESUMEN DEL TURNO*
-━━━━━━━━━━━━━━━━━━━━━━━━━━
-📝 Registros capturados: ${d.registros}
-🏪 Total tiendas: ${d.tiendas}
-🍕 Charolas DOMINO'S: ${formatNum(d.dominos)}
-☕ Charolas STARBUCKS: ${formatNum(d.starbucks)}
-━━━━━━━━━━━━━━━━━━━━━━━━━━
-📦 *INVENTARIO*
-━━━━━━━━━━━━━━━━━━━━━━━━━━
-📈 Inventario aproximado en Almacén Charolas: *${formatNum(invAproximado)}*
-🟠 Retorno: *${formatNum(invRetorno)}*
-🔵 Limpia Azul: *${formatNum(invAzul)}*
-🟢 Limpia Verde: *${formatNum(invVerde)}*
-
-${bloqueTlahuac}${bloqueAlmacenes}🏆 *TOTAL GENERAL: ${formatNum(totalGeneral)}*
-━━━━━━━━━━━━━━━━━━━━━━━━━━
-✅ *Corte generado automáticamente*
-Sistema de Control de Charolas`;
-
-        // 4. ENVIAR A WHATSAPP
-        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(mensaje)}`, '_blank');
-
-    } catch (error) {
-        console.error(error);
-        alert('❌ Error al generar el corte: ' + error.message);
-    }
-}
 
     document.addEventListener('DOMContentLoaded', cargarDatos);
 </script>

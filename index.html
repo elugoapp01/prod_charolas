@@ -55,7 +55,6 @@
         }
         .submenu.open { grid-template-rows: 1fr; }
         .submenu-inner { overflow: hidden; display: flex; flex-direction: column; gap: 2px; padding-left: 6px; }
-        /* En colapsado (sin hover) no mostramos submenús */
         .side-panel:not(:hover) .submenu { grid-template-rows: 0fr !important; }
 
         /* ITEMS DEL SUBMENÚ */
@@ -277,7 +276,8 @@
     // ============================================================
     // CONFIGURACIÓN (URL DE APPS SCRIPT DE LAVADO)
     // ============================================================
-    const APPS_SCRIPT_LAVADO = 'https://script.google.com/macros/s/AKfycbwcluWJgTsfpT2QbBzom5seFVIU9XWBe7PK9SkFQPn4xK9NFshOlGjcs5qbQTzGJgyF/exec';
+    // 🔧 URL NUEVA de implementación
+    const APPS_SCRIPT_LAVADO = 'https://script.google.com/macros/s/AKfycbyII5kEAB99WGNouoDKkKcU689kXLO3se1SlkGHiyQ1dshGCuXx6PkkEE2LQDmVCeCw/exec';
 
     const iframe = document.getElementById('contentFrame');
     const loadingOverlay = document.getElementById('loadingOverlay');
@@ -378,13 +378,9 @@
         }
     }
 
-    function obtenerTurno() {
-        const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Mexico_City' }));
-        const hora = now.getHours() + (now.getMinutes() / 60);
-        if (hora >= 6 && hora < 14) return 'PRIMERO';
-        if (hora >= 14 && hora < 21.5) return 'SEGUNDO';
-        return 'TERCERO';
-    }
+    // 🔧 NOTA: La función obtenerTurno() del cliente se ELIMINÓ.
+    //    El turno, la fecha y la hora los calcula el Apps Script
+    //    en el servidor con la hora de CDMX y la regla de día operativo.
 
     async function guardarLavado() {
         const colocadas = parseInt(document.getElementById('lavadoColocadas').value) || 0;
@@ -395,9 +391,9 @@
         document.getElementById('loaderModal').classList.add('active');
         document.getElementById('btnGuardarLavado').disabled = true;
 
+        // 🔧 Ya NO se envía 'turno'. El servidor lo calcula.
         const payload = {
             action: 'guardarLavado',
-            turno: obtenerTurno(),
             colocadas: colocadas,
             quedan: quedan,
             consumidas: colocadas - quedan
